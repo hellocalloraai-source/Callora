@@ -3,67 +3,230 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Callora — Live Product Demos</title>
+<title>Callora — Business software, built to be used</title>
+<meta name="description" content="Callora designs and builds CRM, LMS, e-commerce, booking, SaaS, property and ERP software. Explore seven live, working product demos.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="assets/style.css">
 <style>
-  .hero{background:linear-gradient(130deg,#0b1736,#1d4ed8 55%,#0d9488);color:#fff;padding:64px 24px 80px}
-  .hero .in,.wrap{max-width:1140px;margin:0 auto}
-  .hero h1{font-size:38px;max-width:700px;letter-spacing:-.02em}
-  .hero p{max-width:640px;opacity:.85;font-size:16px}
-  .wrap{padding:0 24px 60px;margin-top:-44px}
-  .demo{display:flex;flex-direction:column;gap:10px;transition:.15s}
-  .demo:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(15,23,42,.12)}
-  .demo .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px}
-  .demo ul{margin:0;padding-left:18px;color:#334155;font-size:13px}
-  .stack-tags{display:flex;flex-wrap:wrap;gap:6px}
-  .foot{max-width:1140px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:13px}
+:root{--ink:#1D1D1F;--sub:#6E6E73;--line:#D2D2D7;--well:#F5F5F7;--blue:#0071E3;--blue-2:#0077ED;--teal:#14B8A6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}html,body{margin:0}
+body{font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;letter-spacing:-.012em}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;margin:0;font-weight:600;letter-spacing:-.03em}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:3px solid rgba(0,113,227,.5);outline-offset:2px;border-radius:6px}
+.nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+.nav-in{max-width:1180px;margin:0 auto;height:52px;display:flex;align-items:center;gap:30px;padding:0 22px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;color:var(--ink)}.logo:hover{text-decoration:none}.logo img{width:24px;height:24px}
+.nav nav{display:flex;gap:26px;margin-left:auto;font-size:14px}.nav nav a{color:var(--ink);opacity:.8}.nav nav a:hover{opacity:1;text-decoration:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 22px;border-radius:980px;border:0;background:var(--blue);color:#fff;font-size:17px;cursor:pointer;white-space:nowrap}
+.pill:hover{background:var(--blue-2);text-decoration:none}.pill.sm{height:30px;padding:0 14px;font-size:13px}
+.pill.ghost{background:none;color:var(--blue);border:1px solid var(--blue)}.pill.ghost:hover{background:var(--blue);color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+/* hero */
+.hero{text-align:center;padding:84px 0 0}
+.hero h1{font-size:clamp(44px,7vw,84px);line-height:1.04;max-width:900px;margin:0 auto}
+.hero p.lede{font-size:clamp(19px,2.2vw,24px);color:var(--sub);max-width:720px;margin:22px auto 30px;line-height:1.38}
+.hero .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.viewer{margin:64px auto 0;max-width:1180px}
+.switch{display:inline-flex;background:var(--well);border-radius:980px;padding:4px;gap:2px;max-width:100%;overflow-x:auto}
+.switch button{border:0;background:none;border-radius:980px;padding:8px 16px;cursor:pointer;font-size:14px;white-space:nowrap;color:var(--sub);display:flex;align-items:center;gap:8px}
+.switch button i{width:8px;height:8px;border-radius:50%}
+.switch button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.frame{margin-top:22px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 40px 80px -20px rgba(0,0,0,.25);text-align:left}
+.chrome{height:38px;background:#F1F1F3;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid #E3E3E6}
+.chrome .d{width:11px;height:11px;border-radius:50%;background:#FF5F57}.chrome .d:nth-child(2){background:#FEBC2E}.chrome .d:nth-child(3){background:#28C840}
+.chrome .url{margin:0 auto;background:#fff;border-radius:7px;height:24px;display:flex;align-items:center;padding:0 14px;font-size:12.5px;color:var(--sub);min-width:240px;justify-content:center;max-width:60%;overflow:hidden;white-space:nowrap}
+.chrome a{font-size:12.5px}
+.screen{position:relative;height:min(68vh,640px);background:var(--well)}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.screen .hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(29,29,31,.85);color:#fff;padding:7px 14px;border-radius:980px;font-size:13px;pointer-events:none;transition:opacity .6s}
+.caption{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:18px;text-align:left;flex-wrap:wrap}
+.caption p{margin:0;color:var(--sub);max-width:760px}
+/* section */
+section.s{padding:130px 0 0}
+.s-h{max-width:780px;margin-bottom:46px}.s-h h2{font-size:clamp(36px,5vw,56px);line-height:1.07}.s-h p{font-size:21px;color:var(--sub);margin:16px 0 0;line-height:1.4}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(200px,auto);gap:18px}
+.tile{border-radius:26px;overflow:hidden;position:relative;display:flex;flex-direction:column;color:inherit;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.tile:hover{transform:scale(1.012);text-decoration:none}
+.tile .tx{padding:30px 30px 0;position:relative;z-index:1}.tile h3{font-size:28px;line-height:1.12}.tile .k{font-size:14px;opacity:.75;margin-top:6px;line-height:1.4}
+.tile .go{margin-top:12px;font-size:15px;display:inline-flex;align-items:center;gap:4px}
+.tile .art{margin-top:auto;padding:22px 30px 0;position:relative}
+.t-crm{grid-column:span 4;background:#0B1B33;color:#E6ECF5}.t-crm .go{color:#E9A23B}
+.t-lms{grid-column:span 2;grid-row:span 2;background:#FBF6EE;color:#2B211A}.t-lms h3{font-family:"New York",ui-serif,Georgia,serif;font-weight:600}.t-lms .go{color:#C8553D}
+.t-shop{grid-column:span 2;grid-row:span 2;background:#F6F2EC;color:#151413}.t-shop h3{font-family:"Didot","Bodoni 72","New York",ui-serif,Georgia,serif;font-weight:400;font-size:32px}.t-shop .go{color:#151413;border-bottom:1px solid;letter-spacing:.08em;font-size:13px}
+.t-book{grid-column:span 2;background:#fff;box-shadow:inset 0 0 0 1px #E5E5EA}.t-book .go{color:#2F6F55}
+.t-saas{grid-column:span 2;background:#000;color:#F5F5F7}.t-saas .go{color:#7D7AFF}
+.t-prop{grid-column:span 4;min-height:440px;color:#fff;background:#1E3A34}.t-prop h3{font-family:"New York",ui-serif,Georgia,serif;font-weight:500;font-size:34px}
+.t-prop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.t-prop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,32,28,.75),rgba(20,32,28,.1) 55%)}.t-prop .go{color:#E9D6B0}
+.t-erp{grid-column:span 2;background:#F2F2F7}.t-erp .go{color:#0066CC}
+/* mini-art */
+.lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.lane{background:#13294B;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:130px}
+.lane b{font-size:11px;font-weight:500;opacity:.7}.dl{background:#fff;color:#0F1B2D;border-radius:6px;padding:7px 8px;font-size:11.5px}.dl span{display:block;font-weight:600}.dl i{display:block;height:3px;border-radius:2px;margin-top:5px}
+.lms-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(43,33,26,.1)}.lms-card img{width:100%;height:170px;object-fit:cover;display:block}.lms-card div{padding:12px 14px;font-size:13px}.prog{height:6px;border-radius:99px;background:#EADFD0;margin-top:8px}.prog span{display:block;height:100%;width:64%;background:#C8553D;border-radius:99px}
+.shop-im{aspect-ratio:4/5;overflow:hidden}.shop-im img{width:100%;height:100%;object-fit:cover;display:block}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px;text-align:center}.mcal span{aspect-ratio:1;display:grid;place-items:center;border-radius:50%}.mcal .on{background:#2F6F55;color:#fff}.mcal .x{color:#C7C7CC}
+.meters div{margin-bottom:12px;font-size:12px;color:#AEAEB2}.meters i{display:block;height:6px;border-radius:99px;background:#3A3A3C;margin-top:5px;overflow:hidden}.meters i span{display:block;height:100%;background:#5E5CE6}
+.erp-t{background:#fff;border-radius:10px;font-size:11.5px;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.1)}.erp-t div{display:grid;grid-template-columns:1.6fr 1fr .8fr;padding:6px 10px;border-bottom:1px solid #F0F0F3}.erp-t div:nth-child(even){background:#FBFBFD}.erp-t .h{color:#6E6E73;background:#FAFAFC!important}
+.erp-t .ok{color:#248A3D}.erp-t .wa{color:#C93400}
+/* own products */
+.own{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.prod{border-radius:26px;padding:40px;min-height:430px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.prod .st{display:inline-flex;align-self:flex-start;font-size:13px;font-weight:500;border-radius:980px;padding:4px 12px}
+.prod h3{font-size:44px;margin:22px 0 10px}.prod p{font-size:19px;line-height:1.42;margin:0;max-width:460px}
+.prod ul{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;font-size:15px}
+.prod li{display:flex;gap:8px;align-items:flex-start}.prod li::before{content:"";width:6px;height:6px;border-radius:50%;margin-top:9px;flex:none;background:currentColor;opacity:.5}
+.prod .stack{margin-top:auto;padding-top:28px;font-size:13px;opacity:.7}
+.p-cal{background:linear-gradient(160deg,#111 0%,#1a1a1a 60%,#262626 100%);color:#F5F5F7}.p-cal .st{background:rgba(255,214,10,.15);color:#FFD60A}.p-cal h3 span{color:#FFD60A}
+.p-doc{background:#EEF4FF;color:#0B1F44}.p-doc .st{background:#DCE8FF;color:#1D4ED8}.p-doc h3 span{color:#1D4ED8}
+/* capabilities */
+.caps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
+.cap{padding:30px 28px 34px 0;border-bottom:1px solid var(--line)}.cap h3{font-size:21px;margin-bottom:8px}.cap p{margin:0;color:var(--sub);font-size:16px}
+.cap .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.cap .tags span{font-size:13px;background:var(--well);border-radius:6px;padding:3px 9px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:60px}
+.stat b{display:block;font-size:52px;letter-spacing:-.04em;font-weight:600;line-height:1}.stat span{color:var(--sub);font-size:15px;display:block;margin-top:8px}
+/* process */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+.step{background:var(--well);border-radius:22px;padding:28px;position:relative}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-weight:600;font-size:15px;margin-bottom:18px}
+.step h3{font-size:21px;margin-bottom:8px}.step p{margin:0;color:var(--sub);font-size:15.5px}
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+.model{border:1px solid var(--line);border-radius:22px;padding:26px}.model h3{font-size:19px}.model p{margin:8px 0 0;color:var(--sub);font-size:15.5px}
+/* contact */
+.contact{background:var(--well);border-radius:32px;padding:60px;display:grid;grid-template-columns:1fr 1.2fr;gap:56px;margin-bottom:100px}
+.contact h2{font-size:clamp(34px,4.5vw,52px);line-height:1.08}.contact p{color:var(--sub);font-size:19px}
+.ways{display:flex;flex-direction:column;gap:12px;margin-top:26px;font-size:16px}.ways a{display:flex;gap:10px;align-items:center}
+.f{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 16px;font-size:16px}textarea.f{height:auto;padding:14px 16px;resize:vertical}
+.f:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.15)}.invalid{border-color:#D70015!important}.field-err{color:#D70015;font-size:13px;margin-top:5px}
+label.l{display:block;font-size:14px;font-weight:500;margin-bottom:6px}.fld{margin-bottom:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{cursor:pointer}.chips input{position:absolute;opacity:0}.chips span{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:980px;padding:8px 14px;font-size:14px}
+.chips input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}.chips input:focus-visible+span{outline:3px solid rgba(0,113,227,.5)}
+.sent{text-align:center;padding:40px 10px}.sent .c{width:64px;height:64px;border-radius:50%;background:#34C759;color:#fff;display:grid;place-items:center;margin:0 auto 16px}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:12.5px;color:var(--sub)}
+footer .r{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.tile{transition:none}}
+@media(max-width:1000px){.bento{grid-template-columns:1fr 1fr}.t-crm,.t-prop{grid-column:span 2}.t-lms,.t-shop{grid-row:auto}.t-lms,.t-shop,.t-book,.t-saas,.t-erp{grid-column:span 1}.own,.contact{grid-template-columns:1fr}.caps{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.nav nav{display:none}.hero{padding-top:56px}.screen{height:72vh}.chrome .url{min-width:0}.chrome a{display:none}
+ .bento{grid-template-columns:1fr}.t-crm,.t-prop,.t-lms,.t-shop,.t-book,.t-saas,.t-erp{grid-column:auto}.lanes{grid-template-columns:repeat(2,1fr)}
+ .prod{padding:28px}.prod h3{font-size:34px}.prod ul{grid-template-columns:1fr}.caps,.steps,.models{grid-template-columns:1fr}.contact{padding:28px 20px;border-radius:24px}.two{grid-template-columns:1fr}section.s{padding-top:90px}.stat b{font-size:40px}}
 </style>
 </head>
 <body>
-<section class="hero"><div class="in">
-  <div class="row"><span class="logo" style="padding:0"><img class="mark" src="assets/callora-logo.png" alt="Callora logo"> Callora</span></div>
-  <h1 style="margin-top:28px">Live product demos</h1>
-  <p>Seven interactive demos of the kinds of systems our engineers build: CRM, LMS, e-commerce, booking, multi-tenant SaaS, property portals and ERP. Click around: add leads, enrol in a course, check out a cart, approve leave.</p>
-  <p class="small" style="opacity:.7">These are front-end showcase builds with sample data, made to demonstrate UX and functionality. Production projects add the back end, database, authentication and integrations listed on each card.</p>
-</div></section>
+<header class="nav"><div class="nav-in"><a class="logo" href="#top"><img src="assets/callora-logo.png" alt="">Callora</a>
+<nav aria-label="Sections"><a href="#work">Work</a><a href="#products">Our products</a><a href="#capabilities">Capabilities</a><a href="#process">How we work</a></nav>
+<a class="pill sm" href="#contact">Start a project</a></div></header>
 
-<div class="wrap"><div class="grid g3" id="demos"></div></div>
-<div class="foot">© 2026 Callora · AI-first SaaS development · <a href="https://callora.in">callora.in</a></div>
+<main id="top">
+<section class="hero wrap">
+ <h1>Business software that people actually enjoy using.</h1>
+ <p class="lede">Callora designs and builds CRMs, learning platforms, online stores and back-office systems for companies across Europe and India. Below are seven of them, working. Try them.</p>
+ <div class="ctas"><a class="pill" href="#work">Explore the demos</a><a class="pill ghost" href="#contact">Talk to an engineer</a></div>
+ <div class="viewer">
+  <div class="switch" role="tablist" aria-label="Choose a product demo" id="sw"></div>
+  <div class="frame"><div class="chrome"><span class="d"></span><span class="d"></span><span class="d"></span><span class="url" id="url"></span><a id="open" href="#" target="_blank" rel="noopener">Open full screen</a></div>
+   <div class="screen"><iframe id="ifr" title="Live product demo" loading="lazy"></iframe><span class="hint" id="hint">This is the live product, not a screenshot. Click around.</span></div></div>
+  <div class="caption"><p id="cap"></p><a id="cap-go" href="#">Open demo</a></div>
+ </div>
+</section>
 
+<section class="s wrap" id="work">
+ <div class="s-h reveal"><h2>Seven products. Seven identities.</h2><p>Each demo was designed for its own users and industry, then engineered with real workflows: create, edit, approve, pay, book, export. All data is sample data and resets whenever you like.</p></div>
+ <div class="bento">
+  <a class="tile t-crm reveal" href="crm/"><div class="tx"><h3>Meridian CRM</h3><div class="k">Pipeline, forecasting and customer timelines for B2B sales teams.</div><span class="go">Open the CRM</span></div>
+   <div class="art"><div class="lanes"></div></div></a>
+  <a class="tile t-lms reveal" href="lms/"><div class="tx"><h3>Lumen learning platform</h3><div class="k">Courses, video lessons, graded quizzes and certificates, with instructor analytics.</div><span class="go">Start learning</span></div>
+   <div class="art" style="padding-bottom:30px"><div class="lms-card"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&h=360&fit=crop&q=70&auto=format" alt="" loading="lazy"><div><b>Modern Web Development</b><div style="opacity:.6">Lesson 5 of 9 · Flexbox in practice</div><div class="prog"><span></span></div></div></div></div></a>
+  <a class="tile t-shop reveal" href="shop/"><div class="tx"><h3>Maison Nord</h3><div class="k">A premium furniture store with variants, wishlist, checkout and order tracking.</div><span class="go">SHOP THE DEMO</span></div>
+   <div class="art" style="padding:22px 0 0"><div class="shop-im"><img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=700&h=860&fit=crop&q=72&auto=format" alt="" loading="lazy"></div></div></a>
+  <a class="tile t-book reveal" href="booking/"><div class="tx"><h3>Calm</h3><div class="k">Appointment booking with live availability, rescheduling and a studio schedule.</div><span class="go">Book a visit</span></div>
+   <div class="art" style="padding-bottom:26px"><div class="mcal"><span class="x">1</span><span class="x">2</span><span>3</span><span>4</span><span class="on">5</span><span>6</span><span class="x">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span class="x">14</span></div></div></a>
+  <a class="tile t-saas reveal" href="saas-admin/"><div class="tx"><h3>Stratus console</h3><div class="k">Multi-tenant admin: organisations, roles, billing, usage and audit.</div><span class="go">Open the console</span></div>
+   <div class="art meters" style="padding-bottom:26px"><div>Seats · 7 of 250<i><span style="width:12%"></span></i></div><div>API calls · 3.1M of 5M<i><span style="width:62%"></span></i></div></div></a>
+  <a class="tile t-prop reveal" href="realestate/"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1400&h=900&fit=crop&q=72&auto=format" alt="" loading="lazy"><div class="tx"><h3>Aurelia Estates</h3><div class="k" style="max-width:420px">A property portal with map search, galleries, saved homes and viewing requests.</div><span class="go">Find a home</span></div></a>
+  <a class="tile t-erp reveal" href="erp/"><div class="tx"><h3>Ledger ERP</h3><div class="k">Inventory, procurement approvals, sales, finance and HR in one place.</div><span class="go">Open the ERP</span></div>
+   <div class="art" style="padding-bottom:26px"><div class="erp-t"><div class="h"><span>Purchase order</span><span>Total</span><span>Status</span></div><div><span>PO-2041 TechSupply</span><span>€6,400</span><span class="wa">Pending</span></div><div><span>PO-2040 Baltic Steel</span><span>€8,840</span><span class="ok">Approved</span></div></div></div></a>
+ </div>
+</section>
+
+<section class="s wrap" id="products">
+ <div class="s-h reveal"><h2>Products we're building.</h2><p>Alongside client work, we build and run our own software. It keeps us honest about what it takes to operate a product, not just ship one.</p></div>
+ <div class="own">
+  <article class="prod p-cal reveal"><span class="st">In development</span><h3>CAL<span>FIT</span></h3><p>Gym management and a fitness community in one app: members, plans and fees for gym owners, and streaks, workouts and progress for their members.</p>
+   <ul><li>Members, plans and fee collection</li><li>Automated WhatsApp fee reminders</li><li>Check-ins, streaks and badges</li><li>Trainer-assigned workout and diet plans</li><li>Community feed and broadcasts</li><li>Bulk member import from CSV</li></ul><div class="stack">NestJS · Prisma · PostgreSQL · JWT · WhatsApp Business API</div></article>
+  <article class="prod p-doc reveal"><span class="st">In development</span><h3>Docu<span>Sense</span></h3><p>An AI resume enhancer and job finder. Upload a CV, see how it reads to recruiters and screening systems, improve it, and get matched to roles that fit.</p>
+   <ul><li>Resume analysis and scoring</li><li>AI rewrites, section by section</li><li>Tailoring to a job description</li><li>Job matching and recommendations</li><li>Chat with your documents</li><li>Private by design</li></ul><div class="stack">ASP.NET Core · React · SQL Server · OpenAI</div></article>
+ </div>
+</section>
+
+<section class="s wrap" id="capabilities">
+ <div class="s-h reveal"><h2>One team, the whole stack.</h2><p>Fifteen in-house engineers, designers and testers in India, with partner teams we trust when a project needs more hands.</p></div>
+ <div class="caps reveal">
+  <div class="cap"><h3>Enterprise back ends</h3><p>APIs, integrations and data models that survive real business rules.</p><div class="tags"><span>.NET / C#</span><span>Java · Spring Boot</span><span>Node.js</span><span>PHP · Laravel</span></div></div>
+  <div class="cap"><h3>Web front ends</h3><p>Fast, accessible interfaces your team can extend.</p><div class="tags"><span>React</span><span>Next.js</span><span>Angular</span><span>TypeScript</span></div></div>
+  <div class="cap"><h3>Mobile apps</h3><p>One codebase for iOS and Android, without cutting corners.</p><div class="tags"><span>Flutter</span><span>React Native</span></div></div>
+  <div class="cap"><h3>Data & cloud</h3><p>Databases, hosting, CI/CD and monitoring set up properly from day one.</p><div class="tags"><span>SQL Server</span><span>PostgreSQL</span><span>AWS</span><span>Azure</span><span>Docker</span></div></div>
+  <div class="cap"><h3>AI features</h3><p>Voice agents, document understanding and assistants that do useful work.</p><div class="tags"><span>OpenAI</span><span>Voice agents</span><span>RAG</span></div></div>
+  <div class="cap"><h3>Commerce & payments</h3><p>Checkout, subscriptions, invoicing and the integrations around them.</p><div class="tags"><span>Stripe</span><span>Razorpay</span><span>Shopify</span><span>WooCommerce</span></div></div>
+ </div>
+ <div class="stats reveal"><div class="stat"><b>15+</b><span>in-house engineers</span></div><div class="stat"><b>7</b><span>working demos on this page</span></div><div class="stat"><b>60 days</b><span>free warranty after launch</span></div><div class="stat"><b>48 h</b><span>to estimate your brief</span></div></div>
+</section>
+
+<section class="s wrap" id="process">
+ <div class="s-h reveal"><h2>How a project runs.</h2><p>Small, visible steps. You see working software every two weeks, and you own all of it.</p></div>
+ <div class="steps reveal">
+  <div class="step"><h3>Scope</h3><p>A short discovery to turn your brief into a priced plan with clear assumptions.</p></div>
+  <div class="step"><h3>Design</h3><p>Wireframes and interface designs you approve before we write production code.</p></div>
+  <div class="step"><h3>Build</h3><p>Two-week sprints with a demo on staging, code review and dedicated QA.</p></div>
+  <div class="step"><h3>Launch & support</h3><p>Deployment, handover, a 60-day warranty and optional ongoing support.</p></div>
+ </div>
+ <div class="models reveal">
+  <div class="model"><h3>Fixed price</h3><p>For well-defined scopes. Milestone payments against an agreed specification.</p></div>
+  <div class="model"><h3>Dedicated team</h3><p>Engineers working full-time on your roadmap for a fixed monthly fee.</p></div>
+  <div class="model"><h3>White-label partnership</h3><p>For agencies: we deliver under your brand, never contact your clients, and assign all IP to you.</p></div>
+ </div>
+</section>
+
+<section class="s wrap" id="contact">
+ <div class="contact reveal">
+  <div><h2>Tell us what you're building.</h2><p>Send a short brief. An engineer, not a salesperson, will reply within one working day with questions or a first estimate.</p>
+   <div class="ways"><a href="mailto:hellocallora.ai@gmail.com">hellocallora.ai@gmail.com</a><a href="tel:+918085890496">+91 80858 90496</a><a href="https://wa.me/918085890496" target="_blank" rel="noopener">Message us on WhatsApp</a><a href="https://www.callora.co.in" target="_blank" rel="noopener">callora.co.in</a></div></div>
+  <form id="enq" novalidate aria-label="Project enquiry">
+   <div class="two"><div class="fld"><label class="l" for="n">Your name</label><input class="f" id="n" autocomplete="name"></div><div class="fld"><label class="l" for="e">Work email</label><input class="f" id="e" type="email" autocomplete="email"></div></div>
+   <div class="fld"><label class="l" for="c">Company</label><input class="f" id="c" autocomplete="organization"></div>
+   <div class="fld"><span class="l" id="tl">What do you need?</span><div class="chips" role="group" aria-labelledby="tl"></div></div>
+   <div class="fld"><label class="l" for="b">Budget</label><select class="f" id="b"><option>Not sure yet</option><option>Under €10,000</option><option>€10,000 – €30,000</option><option>€30,000 – €75,000</option><option>€75,000+</option></select></div>
+   <div class="fld"><label class="l" for="m">About the project</label><textarea class="f" id="m" rows="4" placeholder="What should it do, who will use it, and when do you need it?"></textarea></div>
+   <button class="pill" style="width:100%">Send enquiry</button><p style="font-size:13px;color:var(--sub);margin:10px 0 0;text-align:center">This opens your email app with the brief filled in, addressed to Callora.</p>
+  </form>
+ </div>
+</section>
+</main>
+<footer><div class="wrap r"><span>© 2026 Callora. All product demos use fictional brands and sample data.</span><span><a href="#work">Demos</a> · <a href="#contact">Contact</a> · <a href="https://www.callora.co.in" target="_blank" rel="noopener">callora.co.in</a></span></div></footer>
 <script>
-const DEMOS = [
-  { path: "crm/", icon: "🧭", bg: "#eef2ff", name: "SalesPilot CRM", type: "CRM",
-    feats: ["Drag-and-drop deal pipeline", "Contacts with search, filters, sorting", "Tasks, activity feed, CSV export", "Sales dashboards & leaderboard"],
-    stack: ["ASP.NET Core", "React", "SQL Server", "Azure"] },
-  { path: "lms/", icon: "🎓", bg: "#fdf2f8", name: "LearnSphere LMS", type: "LMS · SaaS",
-    feats: ["Course catalog with paid enrolment", "Lesson player with progress tracking", "Auto-graded quizzes & certificates", "Admin analytics & course builder"],
-    stack: ["Java Spring Boot", "Angular", "PostgreSQL", "AWS"] },
-  { path: "shop/", icon: "🛒", bg: "#ecfeff", name: "Nordic Home Store", type: "E-commerce",
-    feats: ["Filters, sorting, product details", "Cart drawer with VAT & free-shipping logic", "3-step checkout", "Store admin: orders, revenue, low stock"],
-    stack: ["Next.js", "Node.js", "PostgreSQL", "Stripe"] },
-  { path: "booking/", icon: "📅", bg: "#f0fdf4", name: "BookEase Portal", type: "Booking / customer portal",
-    feats: ["Service, specialist, date & slot picker", "Live availability, no double-booking", "Manage & cancel bookings, .ics export", "Staff day schedule & business settings"],
-    stack: [".NET", "React", "SQL Server", "Twilio"] },
-  { path: "saas-admin/", icon: "☁️", bg: "#f5f3ff", name: "CloudDesk Admin", type: "Multi-tenant SaaS",
-    feats: ["Tenant management & provisioning", "Plans, MRR and invoices", "Feature flags with % rollout", "Full audit log"],
-    stack: ["Node.js / NestJS", "React", "PostgreSQL", "Kubernetes"] },
-  { path: "realestate/", icon: "🏡", bg: "#ecfdf5", name: "HomeQuest", type: "Property portal",
-    feats: ["Search & filters with map pins", "Listing details & mortgage estimate", "Saved favourites & viewing requests", "Agent dashboard for enquiries"],
-    stack: ["Laravel", "Vue / React", "MySQL", "Maps API"] },
-  { path: "erp/", icon: "⚙️", bg: "#fffbeb", name: "OpsCore ERP", type: "HR & inventory ERP",
-    feats: ["Employee directory & onboarding", "Leave requests with approvals", "Stock levels & reorder alerts", "Purchase-order approval workflow"],
-    stack: ["Java Spring Boot", "Angular", "Oracle / PostgreSQL"] }
-];
-document.getElementById("demos").innerHTML = DEMOS.map((d) => `
-  <a class="card demo" href="${d.path}" style="color:inherit">
-    <div class="spread"><div class="ic" style="background:${d.bg}">${d.icon}</div><span class="badge brand">${d.type}</span></div>
-    <h2 style="margin:4px 0 0">${d.name}</h2>
-    <ul>${d.feats.map((f) => `<li>${f}</li>`).join("")}</ul>
-    <div class="small muted" style="margin-top:4px">Typical production stack</div>
-    <div class="stack-tags">${d.stack.map((s) => `<span class="badge">${s}</span>`).join("")}</div>
-    <div style="margin-top:auto;font-weight:600;color:var(--brand)">Open live demo →</div>
-  </a>`).join("");
+"use strict";
+const P=[{k:"crm",n:"CRM",c:"#1D4F91",t:"Meridian CRM",d:"Drag deals across the pipeline, open a customer's timeline, log a call and watch the forecast update."},{k:"lms",n:"Learning",c:"#C8553D",t:"Lumen",d:"Enrol in a course, finish a lesson, pass the assessment and download your certificate."},{k:"shop",n:"E-commerce",c:"#151413",t:"Maison Nord",d:"Choose a colour and size, fill your bag, check out and track the order."},{k:"booking",n:"Booking",c:"#2F6F55",t:"Calm",d:"Pick a treatment, a specialist and a time. Then reschedule it from My visits."},{k:"saas-admin",n:"SaaS",c:"#5E5CE6",t:"Stratus",d:"Switch organisations, change a member's role, toggle permissions and upgrade the plan."},{k:"realestate",n:"Property",c:"#A8844E",t:"Aurelia Estates",d:"Search on the map, browse a gallery, run the mortgage calculator and request a viewing."},{k:"erp",n:"ERP",c:"#0066CC",t:"Ledger",d:"Raise a purchase order, approve it, receive the goods and see stock update."}];
+const sw=document.getElementById("sw"),ifr=document.getElementById("ifr");let cur=null;
+sw.innerHTML=P.map(p=>`<button role="tab" data-k="${p.k}" aria-selected="false"><i style="background:${p.c}"></i>${p.n}</button>`).join("");
+function show(k){const p=P.find(x=>x.k===k);if(cur===k)return;cur=k;ifr.src=k+"/";document.getElementById("url").textContent="callora · "+p.t;["open","cap-go"].forEach(id=>document.getElementById(id).href=k+"/");document.getElementById("cap").innerHTML=`<b style="color:var(--ink)">${p.t}.</b> ${p.d}`;sw.querySelectorAll("button").forEach(b=>{const on=b.dataset.k===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)})}
+sw.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.k)});
+show("crm");setTimeout(()=>document.getElementById("hint").style.opacity=0,5000);
+// CRM tile lanes
+const L=[["New",[["Bella Casa","€12k","#94A3B8"]]],["Qualified",[["Alpine Sports","€31k","#1D4F91"]]],["Proposal",[["GreenVolt","€112k","#6D5BD0"],["Nordwind","€49k","#6D5BD0"]]],["Negotiation",[["MedLine","€86k","#E9A23B"]]]];
+document.querySelector(".lanes").innerHTML=L.map(([n,ds])=>`<div class="lane"><b>${n}</b>${ds.map(([a,v,c])=>`<div class="dl"><span>${a}</span>${v}<i style="background:${c}"></i></div>`).join("")}</div>`).join("");
+const needs=["CRM","Learning platform","E-commerce","Booking system","SaaS product","Property portal","ERP / back office","Mobile app","White-label partnership"];
+document.querySelector(".chips").innerHTML=needs.map(n=>`<label><input type="checkbox" value="${n}"><span>${n}</span></label>`).join("");
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+const f=document.getElementById("enq");
+f.addEventListener("submit",e=>{e.preventDefault();f.querySelectorAll(".field-err").forEach(x=>x.remove());f.querySelectorAll(".invalid").forEach(x=>x.classList.remove("invalid"));
+ const v=id=>document.getElementById(id).value.trim();const errs=[];
+ if(v("n").length<2)errs.push(["n","Enter your name"]);if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("e")))errs.push(["e","Enter a valid email address"]);if(v("m").length<20)errs.push(["m","Add a few sentences about the project (20+ characters)"]);
+ errs.forEach(([id,msg])=>{const el=document.getElementById(id);el.classList.add("invalid");el.setAttribute("aria-invalid","true");el.insertAdjacentHTML("afterend",`<div class="field-err">${msg}</div>`)});
+ if(errs.length)return document.getElementById(errs[0][0]).focus();
+ const needsSel=[...f.querySelectorAll(".chips input:checked")].map(i=>i.value).join(", ")||"Not specified";
+ const body=`Name: ${v("n")}\nEmail: ${v("e")}\nCompany: ${v("c")||"—"}\nNeeds: ${needsSel}\nBudget: ${v("b")}\n\n${v("m")}`;
+ location.href=`mailto:hellocallora.ai@gmail.com?subject=${encodeURIComponent("Project enquiry — "+(v("c")||v("n")))}&body=${encodeURIComponent(body)}`;
+ f.innerHTML=`<div class="sent"><div class="c"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h3 style="font-size:26px">Your email is ready to send.</h3><p style="color:var(--sub)">Your email app should have opened with the brief filled in. If it didn't, write to <a href="mailto:hellocallora.ai@gmail.com">hellocallora.ai@gmail.com</a>.</p></div>`});
 </script>
 </body>
 </html>
