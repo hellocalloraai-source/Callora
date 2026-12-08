@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SalesPilot CRM — Callora Demo</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="logo"><span class="mark">◆</span> SalesPilot CRM</div>
+    <div class="logo"><img class="mark" src="../assets/callora-logo.png" alt="Callora logo"> SalesPilot CRM</div>
     <button class="nav-item" data-view="dashboard">📊 Dashboard</button>
     <button class="nav-item" data-view="pipeline">🧭 Pipeline</button>
     <button class="nav-item" data-view="contacts">👥 Contacts</button>
     <button class="nav-item" data-view="tasks">✅ Tasks</button>
     <button class="nav-item" data-view="reports">📈 Reports</button>
-    <div class="foot">Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
+    <div class="foot"><img src="../assets/callora-logo.png" alt="" style="width:14px;height:14px;vertical-align:-2px"> Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
   </aside>
   <main class="main">
     <div class="topbar">
@@ -85,7 +86,7 @@ const views = {
         <div class="card"><h3>Recent activity</h3>${S().activity.map((a) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">${avatar(a.who)}<div><b>${esc(a.who)}</b> ${esc(a.what)}<div class="muted small">${a.when}</div></div></div>`).join("")}</div>
       </div>`;
     barChart($("#c1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], values: [21000, 26500, 32100, 28700, 39400, 32100], format: (v) => "€" + Math.round(v / 1000) + "k" });
-    const colors = ["#0284c7", "#7c3aed", "#4f46e5", "#d97706", "#059669", "#dc2626"];
+    const colors = ["#0284c7", "#7c3aed", "#2563eb", "#d97706", "#059669", "#dc2626"];
     donut($("#c2"), { parts: STAGES.map((s, i) => ({ label: s, value: L.filter((l) => l.stage === s).length, color: colors[i] })) });
     $("#tl").innerHTML = S().tasks.filter((t) => !t.done).slice(0, 4).map((t) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${esc(t.title)}</b><div class="muted small">${esc(t.lead)} · due ${date(t.due)}</div></div><span class="badge ${t.priority === "High" ? "bad" : t.priority === "Medium" ? "warn" : ""}">${t.priority}</span></div>`).join("");
     $$("[data-go]", root).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.go); }));
@@ -176,7 +177,7 @@ const views = {
         <div class="card"><h3>Pipeline value by source</h3><div id="r2"></div></div>
       </div>
       <div class="card" style="margin-top:16px"><div class="spread"><h3>Sales team leaderboard</h3><button class="btn sm" id="csv">Export CSV</button></div><div id="r3"></div></div>`;
-    lineChart($("#r1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], series: [{ name: "New leads", color: "#4f46e5", values: [34, 41, 38, 52, 47, 29] }, { name: "Deals won", color: "#059669", values: [6, 8, 9, 7, 11, 5] }] });
+    lineChart($("#r1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], series: [{ name: "New leads", color: "#2563eb", values: [34, 41, 38, 52, 47, 29] }, { name: "Deals won", color: "#059669", values: [6, 8, 9, 7, 11, 5] }] });
     barChart($("#r2"), { labels: bySource, values: bySource.map((s) => L.filter((l) => l.source === s).reduce((a, l) => a + l.value, 0)), color: "#0891b2", format: (v) => "€" + Math.round(v / 1000) + "k" });
     const board = OWNERS.map((o) => ({ owner: o, deals: L.filter((l) => l.owner === o).length, won: L.filter((l) => l.owner === o && l.stage === "Won").reduce((a, l) => a + l.value, 0), open: L.filter((l) => l.owner === o && !["Won", "Lost"].includes(l.stage)).reduce((a, l) => a + l.value, 0) }));
     table($("#r3"), { rows: () => board, cols: [{ key: "owner", label: "Rep", render: (r) => `<div class="row">${avatar(r.owner)} ${esc(r.owner)}</div>` }, { key: "deals", label: "Deals" }, { key: "open", label: "Open pipeline", render: (r) => money(r.open) }, { key: "won", label: "Won", render: (r) => money(r.won) }] });

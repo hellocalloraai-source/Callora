@@ -1,7 +1,7 @@
 /* Callora Showcase — shared design system */
 :root{
   --bg:#f5f7fb; --panel:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
-  --brand:#4f46e5; --brand-2:#6366f1; --brand-soft:#eef2ff;
+  --brand:#2563eb; --brand-2:#3b82f6; --brand-soft:#eff6ff;
   --ok:#059669; --ok-soft:#ecfdf5; --warn:#d97706; --warn-soft:#fffbeb;
   --bad:#dc2626; --bad-soft:#fef2f2; --info:#0284c7; --info-soft:#f0f9ff;
   --radius:12px; --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.06);
@@ -20,7 +20,7 @@ h1{font-size:22px}h2{font-size:18px}h3{font-size:15px}
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
 .sidebar{background:#0f172a;color:#cbd5e1;padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 .logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:16px;padding:4px 8px 18px}
-.logo .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--brand),#06b6d4);display:grid;place-items:center;font-size:15px}
+.logo .mark{width:32px;height:32px;object-fit:contain;flex:none}
 .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#cbd5e1;cursor:pointer;border:0;background:none;font:inherit;text-align:left;width:100%}
 .nav-item:hover{background:#1e293b;color:#fff}
 .nav-item.active{background:var(--brand);color:#fff}
@@ -73,7 +73,7 @@ tbody tr:hover{background:#f8fafc}
 
 .avatar{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:600;font-size:12px;flex:none}
 .progress{height:8px;background:#eef2f7;border-radius:99px;overflow:hidden}
-.progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#06b6d4);border-radius:99px}
+.progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#14b8a6);border-radius:99px}
 
 /* Tabs */
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}

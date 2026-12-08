@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpsCore ERP (HR & Inventory) — Callora Demo</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="logo"><span class="mark">⚙️</span> OpsCore ERP</div>
+    <div class="logo"><img class="mark" src="../assets/callora-logo.png" alt="Callora logo"> OpsCore ERP</div>
     <button class="nav-item" data-view="home">🏠 Overview</button>
     <div class="small" style="padding:10px 10px 4px;color:#64748b">PEOPLE</div>
     <button class="nav-item" data-view="employees">👥 Employees</button>
@@ -17,7 +18,7 @@
     <div class="small" style="padding:10px 10px 4px;color:#64748b">OPERATIONS</div>
     <button class="nav-item" data-view="inventory">📦 Inventory</button>
     <button class="nav-item" data-view="purchasing">🧾 Purchase orders</button>
-    <div class="foot">Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
+    <div class="foot"><img src="../assets/callora-logo.png" alt="" style="width:14px;height:14px;vertical-align:-2px"> Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
   </aside>
   <main class="main">
     <div class="topbar">
@@ -85,9 +86,9 @@ const views = {
       <div class="grid g2" style="margin-top:16px">
         <div class="card"><div class="spread"><h3>Leave awaiting approval</h3><a href="#" data-go="leave">Open</a></div>${pend.map((l) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">${avatar(E(l.emp).name)}<div style="flex:1"><b>${esc(E(l.emp).name)}</b><div class="muted small">${l.type} · ${date(l.from)} – ${date(l.to)} (${l.days}d)</div></div></div>`).join("") || `<div class="muted">All caught up.</div>`}</div>
         <div class="card"><div class="spread"><h3>Reorder alerts</h3><a href="#" data-go="inventory">Open</a></div>${low().map((i) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(i.name)}</b><div class="muted small">${i.sku} · ${i.loc}</div></span><span class="badge bad">${i.qty} / min ${i.min}</span></div>`).join("") || `<div class="muted">Stock levels healthy.</div>`}</div></div>`;
-    const pal = ["#4f46e5", "#0891b2", "#059669", "#d97706", "#db2777"];
+    const pal = ["#2563eb", "#0891b2", "#059669", "#d97706", "#db2777"];
     donut($("#h1"), { parts: DEPTS.map((d, i) => ({ label: d, value: S().employees.filter((e) => e.dept === d).length, color: pal[i] })) });
-    barChart($("#h2"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], values: [25100, 25100, 26800, 27900, 28100, 28100], color: "#4f46e5", format: (v) => "€" + Math.round(v / 1000) + "k" });
+    barChart($("#h2"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], values: [25100, 25100, 26800, 27900, 28100, 28100], color: "#2563eb", format: (v) => "€" + Math.round(v / 1000) + "k" });
     $$("[data-go]", root).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.go); }));
   },
 

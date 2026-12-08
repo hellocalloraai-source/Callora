@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LearnSphere LMS — Callora Demo</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   .course{overflow:hidden;padding:0}
@@ -24,7 +25,7 @@
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="logo"><span class="mark">🎓</span> LearnSphere</div>
+    <div class="logo"><img class="mark" src="../assets/callora-logo.png" alt="Callora logo"> LearnSphere</div>
     <div class="small" style="padding:0 10px 6px;color:#64748b">STUDENT</div>
     <button class="nav-item" data-view="catalog">📚 Course catalog</button>
     <button class="nav-item" data-view="learning">▶️ My learning</button>
@@ -32,7 +33,7 @@
     <div class="small" style="padding:12px 10px 6px;color:#64748b">ADMIN</div>
     <button class="nav-item" data-view="admin">🛠️ Admin dashboard</button>
     <button class="nav-item" data-view="builder">✏️ Course builder</button>
-    <div class="foot">Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
+    <div class="foot"><img src="../assets/callora-logo.png" alt="" style="width:14px;height:14px;vertical-align:-2px"> Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
   </aside>
   <main class="main">
     <div class="topbar">
@@ -49,7 +50,7 @@ const { $, $$, esc, money, num, date, avatar, toast, modal, closeModal, router, 
 const mkLessons = (titles) => titles.map((t, i) => ({ id: uid(), title: t, mins: 6 + ((i * 7) % 12), done: false }));
 const seed = {
   courses: [
-    { id: "c1", title: "Web Development Fundamentals", cat: "Development", level: "Beginner", price: 49, rating: 4.8, students: 1240, color: "#4f46e5", icon: "💻", teacher: "Martin Ivanov",
+    { id: "c1", title: "Web Development Fundamentals", cat: "Development", level: "Beginner", price: 49, rating: 4.8, students: 1240, color: "#2563eb", icon: "💻", teacher: "Martin Ivanov",
       lessons: mkLessons(["Welcome & course overview", "How the web works", "HTML structure", "Styling with CSS", "JavaScript basics", "Building your first page"]),
       quiz: [
         { q: "Which language structures the content of a web page?", a: ["CSS", "HTML", "SQL", "Python"], c: 1 },
@@ -135,9 +136,9 @@ const views = {
         <div class="card kpi"><div class="label">Published courses</div><div class="value">${C.length}</div><div class="delta muted">2 drafts</div></div></div>
       <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Enrolments per month</h3><div id="a1"></div></div><div class="card"><h3>Learners by category</h3><div id="a2"></div></div></div>
       <div class="card" style="margin-top:16px"><h3>Courses</h3><div id="a3"></div></div>`;
-    lineChart($("#a1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], series: [{ name: "Enrolments", color: "#4f46e5", values: [620, 710, 980, 1120, 1340, 870] }, { name: "Completions", color: "#059669", values: [310, 400, 560, 690, 850, 520] }] });
+    lineChart($("#a1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], series: [{ name: "Enrolments", color: "#2563eb", values: [620, 710, 980, 1120, 1340, 870] }, { name: "Completions", color: "#059669", values: [310, 400, 560, 690, 850, 520] }] });
     const cats = [...new Set(C.map((c) => c.cat))];
-    const pal = ["#4f46e5", "#db2777", "#059669", "#d97706", "#0891b2", "#7c3aed"];
+    const pal = ["#2563eb", "#db2777", "#059669", "#d97706", "#0891b2", "#7c3aed"];
     donut($("#a2"), { parts: cats.map((cat, i) => ({ label: cat, value: C.filter((c) => c.cat === cat).reduce((a, c) => a + c.students, 0), color: pal[i % pal.length] })) });
     table($("#a3"), { rows: () => C, cols: [
       { key: "title", label: "Course", render: (r) => `${r.icon} <b>${esc(r.title)}</b>` }, { key: "teacher", label: "Instructor" },

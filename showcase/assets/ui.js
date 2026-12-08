@@ -10,7 +10,7 @@
   const num = (n) => new Intl.NumberFormat("en-IE").format(n);
   const date = (d) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 
-  const COLORS = ["#4f46e5", "#0891b2", "#059669", "#d97706", "#db2777", "#7c3aed", "#0284c7", "#65a30d"];
+  const COLORS = ["#2563eb", "#0891b2", "#059669", "#d97706", "#db2777", "#7c3aed", "#0284c7", "#65a30d"];
   const initials = (name) => name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
   const avatar = (name) => {
     let h = 0;
@@ -83,7 +83,7 @@
   }
 
   /* SVG charts */
-  function barChart(el, { labels, values, color = "#4f46e5", format = (v) => v, height = 220 }) {
+  function barChart(el, { labels, values, color = "#2563eb", format = (v) => v, height = 220 }) {
     const W = 600, H = height, P = { l: 44, r: 10, t: 14, b: 26 };
     const max = Math.max(...values) * 1.15 || 1;
     const bw = (W - P.l - P.r) / values.length;

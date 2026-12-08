@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CloudDesk SaaS Admin — Callora Demo</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   .plan{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff}
@@ -22,13 +23,13 @@
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="logo"><span class="mark">☁️</span> CloudDesk Admin</div>
+    <div class="logo"><img class="mark" src="../assets/callora-logo.png" alt="Callora logo"> CloudDesk Admin</div>
     <button class="nav-item" data-view="overview">📊 Overview</button>
     <button class="nav-item" data-view="tenants">🏢 Tenants</button>
     <button class="nav-item" data-view="billing">💳 Plans & billing</button>
     <button class="nav-item" data-view="flags">🚩 Feature flags</button>
     <button class="nav-item" data-view="audit">🔍 Audit log</button>
-    <div class="foot">Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
+    <div class="foot"><img src="../assets/callora-logo.png" alt="" style="width:14px;height:14px;vertical-align:-2px"> Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
   </aside>
   <main class="main">
     <div class="topbar">
@@ -91,8 +92,8 @@ const views = {
       <div class="grid g2" style="margin-top:16px"><div class="card"><h3>MRR growth (EUR)</h3><div id="o1"></div></div><div class="card"><h3>Tenants by plan</h3><div id="o2"></div></div></div>
       <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Needs attention</h3>${T.filter((t) => t.status !== "Active" || t.usage > 85).map((t) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(t.name)}</b><div class="muted small">${t.usage > 85 ? `Using ${t.usage}% of plan limits — upsell opportunity` : t.status === "Past due" ? "Payment failed — dunning email sent" : t.status === "Trial" ? "Trial ends in 6 days" : "Account suspended"}</div></span>${t.usage > 85 && t.status === "Active" ? `<span class="badge brand">Upsell</span>` : stBadge(t.status)}</div>`).join("")}</div>
       <div class="card"><h3>Signups per week</h3><div id="o3"></div></div></div>`;
-    lineChart($("#o1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], series: [{ name: "MRR", color: "#4f46e5", values: [31200, 33900, 36100, 39400, 42800, 45400] }], format: (v) => "€" + Math.round(v / 1000) + "k" });
-    donut($("#o2"), { parts: PLANS.map((p, i) => ({ label: p.name, value: T.filter((t) => t.plan === p.name).length * 41, color: ["#0891b2", "#4f46e5", "#7c3aed"][i] })) });
+    lineChart($("#o1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], series: [{ name: "MRR", color: "#2563eb", values: [31200, 33900, 36100, 39400, 42800, 45400] }], format: (v) => "€" + Math.round(v / 1000) + "k" });
+    donut($("#o2"), { parts: PLANS.map((p, i) => ({ label: p.name, value: T.filter((t) => t.plan === p.name).length * 41, color: ["#0891b2", "#2563eb", "#7c3aed"][i] })) });
     barChart($("#o3"), { labels: ["W45", "W46", "W47", "W48", "W49", "W50"], values: [38, 44, 51, 47, 63, 29], color: "#059669" });
   },
 
