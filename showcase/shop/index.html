@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordic Home Store — Callora E-commerce Demo</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  header.shop{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  header.shop .in{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:18px}
+  .brand{font-weight:800;font-size:19px;letter-spacing:-.02em}
+  .brand span{color:var(--brand)}
+  .wrap{max-width:1200px;margin:0 auto;padding:20px}
+  .hero{border-radius:16px;padding:40px;background:linear-gradient(120deg,#1e1b4b,#4f46e5 60%,#06b6d4);color:#fff;margin-bottom:22px}
+  .hero h1{font-size:32px;max-width:520px}
+  .layout{display:grid;grid-template-columns:220px 1fr;gap:20px}
+  .prod{padding:0;overflow:hidden;display:flex;flex-direction:column}
+  .prod .img{aspect-ratio:4/3;display:grid;place-items:center;font-size:58px;background:#f1f5f9;position:relative}
+  .prod .img .sale{position:absolute;top:10px;left:10px}
+  .prod .info{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .old{text-decoration:line-through;color:var(--muted);font-size:13px;margin-left:6px}
+  .cart-count{background:var(--bad);color:#fff;border-radius:99px;padding:0 7px;font-size:11px;margin-left:4px}
+  .line{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .line .thumb{width:52px;height:52px;border-radius:8px;background:#f1f5f9;display:grid;place-items:center;font-size:26px;flex:none}
+  .qty{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .qty button{border:0;background:#f8fafc;width:28px;cursor:pointer;font:inherit}
+  .qty span{width:30px;text-align:center;line-height:28px}
+  .steps{display:flex;gap:8px;margin-bottom:18px}
+  .steps div{flex:1;padding:8px;border-radius:8px;background:#eef2f7;text-align:center;font-size:12px;font-weight:600;color:var(--muted)}
+  .steps div.on{background:var(--brand);color:#fff}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}.hero{padding:24px}}
+</style>
+</head>
+<body>
+<header class="shop"><div class="in">
+  <div class="brand">Nordic<span>Home</span></div>
+  <input class="search" id="q" placeholder="Search furniture, lighting, decor…" style="max-width:360px">
+  <div class="row" style="margin-left:auto">
+    <span class="demo-banner">E-commerce demo by Callora</span>
+    <select id="lang" style="width:auto"><option>EN</option><option>BG</option><option>DE</option></select>
+    <button class="btn" id="adminBtn">Admin</button>
+    <button class="btn primary" id="cartBtn">🛒 Cart<span class="cart-count" id="cc">0</span></button>
+  </div>
+</div></header>
+
+<div class="wrap" id="store">
+  <div class="hero"><div class="small" style="opacity:.8;letter-spacing:.15em">WINTER COLLECTION</div><h1>Scandinavian design for warm, calm homes</h1><p style="opacity:.85">Free delivery across the EU on orders over €150 · 30-day returns</p><button class="btn" id="shopNow">Shop the sale</button></div>
+  <div class="layout">
+    <aside class="card" style="align-self:start">
+      <h3>Categories</h3><div id="cats" class="stack small"></div>
+      <h3 style="margin-top:18px">Max price</h3><input type="range" id="price" min="20" max="1200" value="1200"><div class="small muted">Up to <b id="pv">€1,200</b></div>
+      <h3 style="margin-top:18px">Sort by</h3><select id="sort"><option value="pop">Most popular</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="new">Newest</option></select>
+      <label style="margin-top:14px;font-weight:400" class="row"><input type="checkbox" id="saleOnly" style="width:auto"> On sale only</label>
+    </aside>
+    <section><div class="spread" style="margin-bottom:10px"><b id="count"></b></div><div class="grid g3" id="grid"></div></section>
+  </div>
+</div>
+
+<div class="wrap hidden" id="admin"></div>
+
+<div class="drawer" id="cart">
+  <div class="spread" style="padding:18px;border-bottom:1px solid var(--line)"><h2 style="margin:0">Your cart</h2><button class="btn ghost" id="closeCart">✕</button></div>
+  <div id="cartBody" style="padding:0 18px;overflow:auto;flex:1"></div>
+  <div style="padding:18px;border-top:1px solid var(--line)" id="cartFoot"></div>
+</div>
+
+<script src="../assets/ui.js"></script>
+<script>
+const { $, $$, esc, money, num, date, toast, modal, closeModal, table, barChart, lineChart, donut, store, uid } = UI;
+
+const PRODUCTS = [
+  { id: "p1", name: "Oslo Lounge Chair", cat: "Furniture", price: 349, was: 429, icon: "🪑", pop: 98, isNew: 0, stock: 14 },
+  { id: "p2", name: "Fjord Oak Dining Table", cat: "Furniture", price: 899, was: 0, icon: "🍽️", pop: 80, isNew: 1, stock: 5 },
+  { id: "p3", name: "Aurora Pendant Lamp", cat: "Lighting", price: 129, was: 159, icon: "💡", pop: 95, isNew: 0, stock: 32 },
+  { id: "p4", name: "Hygge Wool Throw", cat: "Textiles", price: 79, was: 0, icon: "🧣", pop: 91, isNew: 1, stock: 48 },
+  { id: "p5", name: "Birch Bookshelf", cat: "Furniture", price: 259, was: 0, icon: "📚", pop: 72, isNew: 0, stock: 9 },
+  { id: "p6", name: "Linen Cushion Set (2)", cat: "Textiles", price: 45, was: 59, icon: "🛋️", pop: 88, isNew: 0, stock: 60 },
+  { id: "p7", name: "Nord Floor Lamp", cat: "Lighting", price: 189, was: 0, icon: "🕯️", pop: 76, isNew: 1, stock: 18 },
+  { id: "p8", name: "Ceramic Vase Trio", cat: "Decor", price: 59, was: 0, icon: "🏺", pop: 84, isNew: 0, stock: 25 },
+  { id: "p9", name: "Pine Bed Frame 160", cat: "Furniture", price: 649, was: 749, icon: "🛏️", pop: 70, isNew: 0, stock: 4 },
+  { id: "p10", name: "Wall Clock Minimal", cat: "Decor", price: 39, was: 0, icon: "🕰️", pop: 67, isNew: 1, stock: 40 },
+  { id: "p11", name: "Jute Area Rug 200×300", cat: "Textiles", price: 219, was: 269, icon: "🧶", pop: 79, isNew: 0, stock: 11 },
+  { id: "p12", name: "Plant Stand Duo", cat: "Decor", price: 69, was: 0, icon: "🪴", pop: 74, isNew: 1, stock: 22 }
+];
+const P = (id) => PRODUCTS.find((p) => p.id === id);
+const db = store("callora-shop", { cart: [], orders: [
+  { id: "NH-10421", customer: "Ivana Koleva", country: "Bulgaria", total: 428, status: "Shipped", date: "2026-12-06" },
+  { id: "NH-10420", customer: "Max Hoffmann", country: "Germany", total: 899, status: "Processing", date: "2026-12-06" },
+  { id: "NH-10419", customer: "Chloé Martin", country: "France", total: 124, status: "Delivered", date: "2026-12-05" },
+  { id: "NH-10418", customer: "Jan de Vries", country: "Netherlands", total: 1047, status: "Delivered", date: "2026-12-04" },
+  { id: "NH-10417", customer: "Ana Silva", country: "Portugal", total: 79, status: "Refunded", date: "2026-12-03" }
+] });
+const S = () => db.get();
+const save = () => db.set(S());
+let cat = "All";
+
+function drawStore() {
+  const cats = ["All", ...new Set(PRODUCTS.map((p) => p.cat))];
+  $("#cats").innerHTML = cats.map((c) => `<div><a href="#" data-cat="${c}" style="${c === cat ? "font-weight:700" : "color:var(--ink)"}">${c}</a> <span class="muted">(${c === "All" ? PRODUCTS.length : PRODUCTS.filter((p) => p.cat === c).length})</span></div>`).join("");
+  const q = $("#q").value.toLowerCase(), max = +$("#price").value, sale = $("#saleOnly").checked, sort = $("#sort").value;
+  let list = PRODUCTS.filter((p) => (cat === "All" || p.cat === cat) && p.price <= max && (!sale || p.was) && p.name.toLowerCase().includes(q));
+  list.sort((a, b) => sort === "low" ? a.price - b.price : sort === "high" ? b.price - a.price : sort === "new" ? b.isNew - a.isNew : b.pop - a.pop);
+  $("#pv").textContent = money(max);
+  $("#count").textContent = `${list.length} products`;
+  $("#grid").innerHTML = list.map((p) => `<div class="card prod"><div class="img">${p.icon}${p.was ? `<span class="badge bad sale">−${Math.round((1 - p.price / p.was) * 100)}%</span>` : p.isNew ? `<span class="badge info sale">New</span>` : ""}</div>
+    <div class="info"><div class="muted small">${p.cat}</div><b>${esc(p.name)}</b><div><b>${money(p.price)}</b>${p.was ? `<span class="old">${money(p.was)}</span>` : ""}</div>
+    <div class="small ${p.stock < 10 ? "down" : "muted"}">${p.stock < 10 ? `Only ${p.stock} left` : "In stock"}</div>
+    <div class="row" style="margin-top:auto"><button class="btn primary sm" data-add="${p.id}">Add to cart</button><button class="btn sm" data-view="${p.id}">Details</button></div></div></div>`).join("") || `<div class="empty">No products match your filters.</div>`;
+}
+
+function addToCart(id, qty = 1) {
+  const line = S().cart.find((l) => l.id === id);
+  if (line) line.qty += qty; else S().cart.push({ id, qty });
+  save(); drawCart(); toast(`${P(id).name} added to cart`);
+}
+
+function totals() {
+  const sub = S().cart.reduce((a, l) => a + P(l.id).price * l.qty, 0);
+  const ship = sub === 0 || sub >= 150 ? 0 : 9.9;
+  const vat = (sub + ship) - (sub + ship) / 1.2;
+  return { sub, ship, vat, total: sub + ship };
+}
+
+function drawCart() {
+  $("#cc").textContent = S().cart.reduce((a, l) => a + l.qty, 0);
+  const t = totals();
+  $("#cartBody").innerHTML = S().cart.length ? S().cart.map((l) => { const p = P(l.id); return `<div class="line"><div class="thumb">${p.icon}</div><div style="flex:1"><b>${esc(p.name)}</b><div class="muted small">${money(p.price)}</div></div><div class="qty"><button data-dec="${p.id}">−</button><span>${l.qty}</span><button data-inc="${p.id}">+</button></div></div>`; }).join("") : `<div class="empty">Your cart is empty.</div>`;
+  $("#cartFoot").innerHTML = `<div class="spread small"><span>Subtotal</span><span>${money(t.sub)}</span></div><div class="spread small"><span>Shipping</span><span>${t.ship ? money(t.ship) : "Free"}</span></div><div class="spread small muted"><span>incl. VAT (20%)</span><span>${money(t.vat)}</span></div><div class="spread" style="margin:8px 0 12px"><b>Total</b><b>${money(t.total)}</b></div>
+    ${t.sub && t.sub < 150 ? `<div class="small muted" style="margin-bottom:8px">Add ${money(150 - t.sub)} more for free delivery</div>` : ""}<button class="btn primary" style="width:100%;justify-content:center" id="checkout" ${S().cart.length ? "" : "disabled"}>Checkout</button>`;
+  $("#checkout").addEventListener("click", checkout);
+}
+
+function checkout() {
+  $("#cart").classList.remove("open");
+  let step = 1; const form = {};
+  const steps = () => `<div class="steps">${["Details", "Delivery", "Payment"].map((s, i) => `<div class="${i + 1 <= step ? "on" : ""}">${i + 1}. ${s}</div>`).join("")}</div>`;
+  const draw = () => {
+    const t = totals();
+    const bodies = {
+      1: `<div class="grid g2"><div class="field"><label>First name</label><input id="fn" value="${esc(form.fn || "")}"></div><div class="field"><label>Last name</label><input id="ln" value="${esc(form.ln || "")}"></div></div><div class="field"><label>Email</label><input id="em" type="email" value="${esc(form.em || "")}"></div><div class="field"><label>Address</label><input id="ad" value="${esc(form.ad || "")}"></div><div class="grid g2"><div class="field"><label>City</label><input id="ci" value="${esc(form.ci || "")}"></div><div class="field"><label>Country</label><select id="co"><option>Bulgaria</option><option>Germany</option><option>Netherlands</option><option>France</option><option>Slovakia</option></select></div></div>`,
+      2: `${[["std", "Standard delivery (3–5 days)", t.ship ? money(t.ship) : "Free"], ["exp", "Express delivery (1–2 days)", "€19.90"], ["pick", "Click & collect", "Free"]].map((o, i) => `<label class="opt row" style="border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:8px;font-weight:400"><input type="radio" name="dl" ${i === 0 ? "checked" : ""} style="width:auto"> <span style="flex:1">${o[1]}</span><b>${o[2]}</b></label>`).join("")}`,
+      3: `<div class="row" style="margin-bottom:12px"><span class="badge brand">Card</span><span class="badge">PayPal</span><span class="badge">Apple Pay</span><span class="badge">Bank transfer</span></div><div class="field"><label>Card number</label><input placeholder="4242 4242 4242 4242 (test)"></div><div class="grid g2"><div class="field"><label>Expiry</label><input placeholder="12/28"></div><div class="field"><label>CVC</label><input placeholder="123"></div></div><div class="spread"><b>Total to pay</b><b>${money(t.total)}</b></div><p class="small muted">Demo checkout — no payment is processed. Production builds integrate Stripe, PayPal or local gateways with 3-D Secure.</p>`
+    };
+    modal(`<h2>Checkout</h2>${steps()}${bodies[step]}<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" id="back">${step === 1 ? "Cancel" : "Back"}</button><button class="btn primary" id="next">${step === 3 ? "Place order" : "Continue"}</button></div>`, (m) => {
+      $("#back", m).addEventListener("click", () => { if (step === 1) closeModal(); else { step--; draw(); } });
+      $("#next", m).addEventListener("click", () => {
+        if (step === 1) {
+          ["fn", "ln", "em", "ad", "ci", "co"].forEach((k) => (form[k] = $("#" + k, m).value.trim()));
+          if (!form.fn || !form.em || !form.ad) return toast("Please fill in name, email and address");
+        }
+        if (step < 3) { step++; return draw(); }
+        const id = "NH-" + (10422 + S().orders.length - 5);
+        S().orders.unshift({ id, customer: `${form.fn} ${form.ln}`.trim(), country: form.co, total: Math.round(totals().total * 100) / 100, status: "Processing", date: new Date().toISOString().slice(0, 10) });
+        S().cart = []; save(); drawCart();
+        modal(`<div style="text-align:center"><div style="font-size:52px">🎉</div><h2>Thank you, ${esc(form.fn)}!</h2><p>Your order <b>${id}</b> is confirmed. A confirmation email has been sent to ${esc(form.em)}.</p><button class="btn primary" data-close>Continue shopping</button></div>`);
+      });
+    });
+  };
+  draw();
+}
+
+function drawAdmin() {
+  const O = S().orders;
+  const rev = O.filter((o) => o.status !== "Refunded").reduce((a, o) => a + o.total, 0);
+  $("#admin").innerHTML = `<div class="spread" style="margin-bottom:16px"><h1>Store admin</h1><button class="btn" id="backStore">← Back to store</button></div>
+    <div class="grid g4"><div class="card kpi"><div class="label">Revenue (7 days)</div><div class="value">${money(rev + 12840)}</div><div class="delta up">▲ 18%</div></div>
+    <div class="card kpi"><div class="label">Orders</div><div class="value">${O.length + 61}</div><div class="delta up">▲ 11%</div></div>
+    <div class="card kpi"><div class="label">Avg. order value</div><div class="value">${money(214)}</div><div class="delta up">▲ €12</div></div>
+    <div class="card kpi"><div class="label">Conversion rate</div><div class="value">3.4%</div><div class="delta down">▼ 0.2 pts</div></div></div>
+    <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Daily revenue</h3><div id="ch1"></div></div><div class="card"><h3>Low stock alerts</h3><div id="ls"></div></div></div>
+    <div class="card" style="margin-top:16px"><h3>Recent orders</h3><div id="ot"></div></div>`;
+  barChart($("#ch1"), { labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], values: [1820, 2140, 1690, 2480, 2920, 3410, 2210], format: (v) => "€" + num(v) });
+  $("#ls").innerHTML = PRODUCTS.filter((p) => p.stock < 15).map((p) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${p.icon} ${esc(p.name)}</span><span class="badge ${p.stock < 6 ? "bad" : "warn"}">${p.stock} left</span></div>`).join("");
+  const statusBadge = (s) => `<span class="badge ${s === "Delivered" ? "ok" : s === "Shipped" ? "info" : s === "Refunded" ? "bad" : "warn"}">${s}</span>`;
+  const t = table($("#ot"), { rows: () => S().orders, cols: [
+    { key: "id", label: "Order", render: (r) => `<b>${r.id}</b>` }, { key: "customer", label: "Customer" }, { key: "country", label: "Country" },
+    { key: "date", label: "Date", render: (r) => date(r.date) }, { key: "total", label: "Total", render: (r) => money(r.total) },
+    { key: "status", label: "Status", render: (r) => statusBadge(r.status) },
+    { key: "id", label: "", render: (r) => r.status === "Processing" ? `<button class="btn sm" data-ship="${r.id}">Mark shipped</button>` : "" }] });
+  $("#ot").addEventListener("click", (e) => { const b = e.target.closest("[data-ship]"); if (b) { S().orders.find((o) => o.id === b.dataset.ship).status = "Shipped"; save(); t.redraw(); toast("Order marked as shipped · customer notified"); } });
+  $("#backStore").addEventListener("click", () => { $("#admin").classList.add("hidden"); $("#store").classList.remove("hidden"); });
+}
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-add]"), v = e.target.closest("[data-view]"), c = e.target.closest("[data-cat]"), inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
+  if (a) addToCart(a.dataset.add);
+  if (c) { e.preventDefault(); cat = c.dataset.cat; drawStore(); }
+  if (inc) { S().cart.find((l) => l.id === inc.dataset.inc).qty++; save(); drawCart(); }
+  if (dec) { const l = S().cart.find((x) => x.id === dec.dataset.dec); l.qty--; if (!l.qty) S().cart = S().cart.filter((x) => x !== l); save(); drawCart(); }
+  if (v) {
+    const p = P(v.dataset.view);
+    modal(`<div class="grid g2"><div style="background:#f1f5f9;border-radius:12px;display:grid;place-items:center;font-size:90px;min-height:200px">${p.icon}</div><div><div class="muted small">${p.cat}</div><h2>${esc(p.name)}</h2><div style="font-size:20px"><b>${money(p.price)}</b>${p.was ? `<span class="old">${money(p.was)}</span>` : ""}</div>
+      <p class="muted small">Responsibly sourced materials, designed in Scandinavia. Delivered in 3–5 working days with 2-year warranty.</p>
+      <div class="field"><label>Quantity</label><input type="number" id="dq" value="1" min="1" max="${p.stock}" style="max-width:90px"></div>
+      <button class="btn primary" id="dadd">Add to cart</button></div></div>`, (m) => $("#dadd", m).addEventListener("click", () => { addToCart(p.id, Math.max(1, +$("#dq", m).value || 1)); closeModal(); }));
+  }
+});
+["q", "price", "sort", "saleOnly"].forEach((id) => $("#" + id).addEventListener("input", drawStore));
+$("#cartBtn").addEventListener("click", () => $("#cart").classList.add("open"));
+$("#closeCart").addEventListener("click", () => $("#cart").classList.remove("open"));
+$("#shopNow").addEventListener("click", () => { $("#saleOnly").checked = true; drawStore(); $("#grid").scrollIntoView({ behavior: "smooth" }); });
+$("#adminBtn").addEventListener("click", () => { $("#store").classList.add("hidden"); $("#admin").classList.remove("hidden"); drawAdmin(); });
+$("#lang").addEventListener("change", (e) => toast(`Language switched to ${e.target.value} (multilingual storefront supported)`));
+drawStore(); drawCart();
+</script>
+</body>
+</html>

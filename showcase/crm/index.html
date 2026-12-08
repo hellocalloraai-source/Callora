@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SalesPilot CRM — Callora Demo</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="mark">◆</span> SalesPilot CRM</div>
+    <button class="nav-item" data-view="dashboard">📊 Dashboard</button>
+    <button class="nav-item" data-view="pipeline">🧭 Pipeline</button>
+    <button class="nav-item" data-view="contacts">👥 Contacts</button>
+    <button class="nav-item" data-view="tasks">✅ Tasks</button>
+    <button class="nav-item" data-view="reports">📈 Reports</button>
+    <div class="foot">Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="title">Dashboard</h1><div class="muted small">Welcome back, Anna — here is your sales overview.</div></div>
+      <div class="row"><span class="demo-banner">Interactive demo · sample data</span><button class="btn" id="reset">Reset data</button><button class="btn primary" id="newLead">+ New lead</button></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<script src="../assets/ui.js"></script>
+<script>
+const { $, $$, esc, money, date, avatar, toast, modal, closeModal, router, table, barChart, lineChart, donut, store, uid } = UI;
+
+const STAGES = ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"];
+const OWNERS = ["Anna Petrova", "Lukas Novak", "Priya Sharma", "Daniel Weber"];
+const seed = {
+  leads: [
+    { id: "l1", company: "Nordwind Logistics", contact: "Erik Lund", email: "erik@nordwind.example", value: 18500, stage: "Proposal", owner: "Anna Petrova", source: "Website", created: "2026-11-02" },
+    { id: "l2", company: "Bella Casa Interiors", contact: "Giulia Ricci", email: "giulia@bellacasa.example", value: 7200, stage: "New", owner: "Lukas Novak", source: "Referral", created: "2026-11-21" },
+    { id: "l3", company: "MedLine Clinics", contact: "Dr. Sofia Ivanova", email: "sofia@medline.example", value: 32000, stage: "Negotiation", owner: "Priya Sharma", source: "LinkedIn", created: "2026-10-14" },
+    { id: "l4", company: "Alpine Sports GmbH", contact: "Jonas Keller", email: "jonas@alpine.example", value: 12400, stage: "Qualified", owner: "Daniel Weber", source: "Trade show", created: "2026-11-09" },
+    { id: "l5", company: "BrightPath Academy", contact: "Maria Georgieva", email: "maria@brightpath.example", value: 9800, stage: "Won", owner: "Anna Petrova", source: "Website", created: "2026-09-30" },
+    { id: "l6", company: "Urban Eats Group", contact: "Tom Fischer", email: "tom@urbaneats.example", value: 15600, stage: "Qualified", owner: "Lukas Novak", source: "Cold email", created: "2026-11-17" },
+    { id: "l7", company: "GreenVolt Energy", contact: "Nadia Petrov", email: "nadia@greenvolt.example", value: 41000, stage: "Proposal", owner: "Priya Sharma", source: "Referral", created: "2026-10-28" },
+    { id: "l8", company: "Kraft & Co Legal", contact: "Peter Kraft", email: "peter@kraft.example", value: 6400, stage: "Lost", owner: "Daniel Weber", source: "Website", created: "2026-10-05" },
+    { id: "l9", company: "SkyHigh Travel", contact: "Elena Dimitrova", email: "elena@skyhigh.example", value: 22300, stage: "Won", owner: "Priya Sharma", source: "LinkedIn", created: "2026-09-18" },
+    { id: "l10", company: "Pixel Forge Studio", contact: "Marek Kowalski", email: "marek@pixelforge.example", value: 5300, stage: "New", owner: "Anna Petrova", source: "Website", created: "2026-12-01" }
+  ],
+  tasks: [
+    { id: "t1", title: "Send revised proposal to Nordwind", due: "2026-12-09", lead: "Nordwind Logistics", done: false, priority: "High" },
+    { id: "t2", title: "Discovery call with Bella Casa", due: "2026-12-10", lead: "Bella Casa Interiors", done: false, priority: "Medium" },
+    { id: "t3", title: "Contract review with MedLine legal", due: "2026-12-11", lead: "MedLine Clinics", done: false, priority: "High" },
+    { id: "t4", title: "Onboarding kick-off BrightPath", due: "2026-12-04", lead: "BrightPath Academy", done: true, priority: "Low" }
+  ],
+  activity: [
+    { who: "Priya Sharma", what: "moved MedLine Clinics to Negotiation", when: "2h ago" },
+    { who: "Anna Petrova", what: "logged a call with Nordwind Logistics", when: "5h ago" },
+    { who: "Lukas Novak", what: "created lead Urban Eats Group", when: "Yesterday" },
+    { who: "Daniel Weber", what: "marked Kraft & Co Legal as Lost", when: "2 days ago" }
+  ]
+};
+const db = store("callora-crm", seed);
+const S = () => db.get();
+const save = () => db.set(S());
+const stageBadge = (s) => `<span class="badge ${s === "Won" ? "ok" : s === "Lost" ? "bad" : s === "Negotiation" ? "warn" : s === "Proposal" ? "brand" : "info"}">${s}</span>`;
+
+const views = {
+  dashboard(root) {
+    $("#title").textContent = "Dashboard";
+    const L = S().leads;
+    const open = L.filter((l) => !["Won", "Lost"].includes(l.stage));
+    const won = L.filter((l) => l.stage === "Won");
+    const closed = L.filter((l) => ["Won", "Lost"].includes(l.stage)).length || 1;
+    root.innerHTML = `
+      <div class="grid g4">
+        <div class="card kpi"><div class="label">Open pipeline</div><div class="value">${money(open.reduce((a, l) => a + l.value, 0))}</div><div class="delta up">▲ 12% vs last month</div></div>
+        <div class="card kpi"><div class="label">Won this quarter</div><div class="value">${money(won.reduce((a, l) => a + l.value, 0))}</div><div class="delta up">▲ 8%</div></div>
+        <div class="card kpi"><div class="label">Win rate</div><div class="value">${Math.round((won.length / closed) * 100)}%</div><div class="delta muted">${won.length} of ${closed} closed deals</div></div>
+        <div class="card kpi"><div class="label">Open leads</div><div class="value">${open.length}</div><div class="delta muted">${S().tasks.filter((t) => !t.done).length} tasks due</div></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card"><h3>Revenue won by month</h3><div id="c1"></div></div>
+        <div class="card"><h3>Pipeline by stage</h3><div id="c2"></div></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card"><div class="spread"><h3>Upcoming tasks</h3><a href="#tasks" data-go="tasks">View all</a></div><div id="tl"></div></div>
+        <div class="card"><h3>Recent activity</h3>${S().activity.map((a) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">${avatar(a.who)}<div><b>${esc(a.who)}</b> ${esc(a.what)}<div class="muted small">${a.when}</div></div></div>`).join("")}</div>
+      </div>`;
+    barChart($("#c1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], values: [21000, 26500, 32100, 28700, 39400, 32100], format: (v) => "€" + Math.round(v / 1000) + "k" });
+    const colors = ["#0284c7", "#7c3aed", "#4f46e5", "#d97706", "#059669", "#dc2626"];
+    donut($("#c2"), { parts: STAGES.map((s, i) => ({ label: s, value: L.filter((l) => l.stage === s).length, color: colors[i] })) });
+    $("#tl").innerHTML = S().tasks.filter((t) => !t.done).slice(0, 4).map((t) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${esc(t.title)}</b><div class="muted small">${esc(t.lead)} · due ${date(t.due)}</div></div><span class="badge ${t.priority === "High" ? "bad" : t.priority === "Medium" ? "warn" : ""}">${t.priority}</span></div>`).join("");
+    $$("[data-go]", root).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.go); }));
+  },
+
+  pipeline(root) {
+    $("#title").textContent = "Pipeline";
+    root.innerHTML = `<p class="muted">Drag deals between stages to update them.</p><div class="kanban" id="kb"></div>`;
+    const draw = () => {
+      $("#kb").innerHTML = STAGES.map((s) => {
+        const items = S().leads.filter((l) => l.stage === s);
+        return `<div class="col" data-stage="${s}"><h4><span>${s} <span class="muted">(${items.length})</span></span><span class="muted">${money(items.reduce((a, l) => a + l.value, 0))}</span></h4>
+          ${items.map((l) => `<div class="kcard" draggable="true" data-id="${l.id}"><b>${esc(l.company)}</b><div class="muted small">${esc(l.contact)}</div><div class="spread" style="margin-top:6px"><b>${money(l.value)}</b>${avatar(l.owner)}</div></div>`).join("")}</div>`;
+      }).join("");
+      $$(".kcard").forEach((c) => {
+        c.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", c.dataset.id));
+        c.addEventListener("dblclick", () => openLead(c.dataset.id));
+      });
+      $$(".col").forEach((col) => {
+        col.addEventListener("dragover", (e) => { e.preventDefault(); col.classList.add("drop"); });
+        col.addEventListener("dragleave", () => col.classList.remove("drop"));
+        col.addEventListener("drop", (e) => {
+          e.preventDefault(); col.classList.remove("drop");
+          const lead = S().leads.find((l) => l.id === e.dataTransfer.getData("text/plain"));
+          if (lead && lead.stage !== col.dataset.stage) {
+            lead.stage = col.dataset.stage;
+            S().activity.unshift({ who: "Anna Petrova", what: `moved ${lead.company} to ${lead.stage}`, when: "Just now" });
+            save(); draw(); toast(`${lead.company} → ${lead.stage}`);
+          }
+        });
+      });
+    };
+    draw();
+  },
+
+  contacts(root) {
+    $("#title").textContent = "Contacts";
+    root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:12px"><input class="search" id="q" placeholder="Search company, contact, email…"><select id="f" style="max-width:180px"><option value="">All stages</option>${STAGES.map((s) => `<option>${s}</option>`).join("")}</select></div><div id="t"></div></div>`;
+    const t = table($("#t"), {
+      rows: () => S().leads.filter((l) => !$("#f").value || l.stage === $("#f").value),
+      searchKeys: ["company", "contact", "email"],
+      searchInput: $("#q"),
+      cols: [
+        { key: "company", label: "Company", render: (r) => `<a href="#" data-open="${r.id}"><b>${esc(r.company)}</b></a>` },
+        { key: "contact", label: "Contact", render: (r) => `<div class="row">${avatar(r.contact)}<div>${esc(r.contact)}<div class="muted small">${esc(r.email)}</div></div></div>` },
+        { key: "stage", label: "Stage", render: (r) => stageBadge(r.stage) },
+        { key: "value", label: "Value", render: (r) => money(r.value) },
+        { key: "owner", label: "Owner" },
+        { key: "source", label: "Source" },
+        { key: "created", label: "Created", render: (r) => date(r.created) }
+      ]
+    });
+    $("#f").addEventListener("change", t.redraw);
+    root.addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openLead(a.dataset.open); } });
+  },
+
+  tasks(root) {
+    $("#title").textContent = "Tasks";
+    const draw = () => {
+      const T = S().tasks.slice().sort((a, b) => a.done - b.done || a.due.localeCompare(b.due));
+      root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:10px"><h3>My tasks</h3><button class="btn" id="addTask">+ Add task</button></div>
+        ${T.map((t) => `<label class="spread" style="padding:10px 0;border-bottom:1px solid var(--line);font-weight:400;cursor:pointer"><span class="row"><input type="checkbox" data-t="${t.id}" ${t.done ? "checked" : ""} style="width:auto"><span style="${t.done ? "text-decoration:line-through;color:var(--muted)" : ""}"><b>${esc(t.title)}</b><span class="muted small"> · ${esc(t.lead)}</span></span></span><span class="row"><span class="muted small">Due ${date(t.due)}</span><span class="badge ${t.priority === "High" ? "bad" : t.priority === "Medium" ? "warn" : ""}">${t.priority}</span></span></label>`).join("")}</div>`;
+      $$("[data-t]", root).forEach((c) => c.addEventListener("change", () => { S().tasks.find((t) => t.id === c.dataset.t).done = c.checked; save(); draw(); }));
+      $("#addTask").addEventListener("click", () => modal(`
+        <h2>New task</h2>
+        <div class="field"><label>Title</label><input id="tt" required></div>
+        <div class="grid g2"><div class="field"><label>Due date</label><input type="date" id="td" value="2026-12-15"></div>
+        <div class="field"><label>Priority</label><select id="tp"><option>High</option><option selected>Medium</option><option>Low</option></select></div></div>
+        <div class="field"><label>Related lead</label><select id="tl">${S().leads.map((l) => `<option>${esc(l.company)}</option>`).join("")}</select></div>
+        <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="ts">Save task</button></div>`, (m) => {
+        $("#ts", m).addEventListener("click", () => {
+          if (!$("#tt", m).value.trim()) return toast("Please enter a title");
+          S().tasks.push({ id: uid(), title: $("#tt", m).value.trim(), due: $("#td", m).value, priority: $("#tp", m).value, lead: $("#tl", m).value, done: false });
+          save(); closeModal(); draw(); toast("Task added");
+        });
+      }));
+    };
+    draw();
+  },
+
+  reports(root) {
+    $("#title").textContent = "Reports";
+    const L = S().leads;
+    const bySource = [...new Set(L.map((l) => l.source))];
+    root.innerHTML = `
+      <div class="grid g2">
+        <div class="card"><h3>Leads vs deals won (last 6 months)</h3><div id="r1"></div></div>
+        <div class="card"><h3>Pipeline value by source</h3><div id="r2"></div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="spread"><h3>Sales team leaderboard</h3><button class="btn sm" id="csv">Export CSV</button></div><div id="r3"></div></div>`;
+    lineChart($("#r1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], series: [{ name: "New leads", color: "#4f46e5", values: [34, 41, 38, 52, 47, 29] }, { name: "Deals won", color: "#059669", values: [6, 8, 9, 7, 11, 5] }] });
+    barChart($("#r2"), { labels: bySource, values: bySource.map((s) => L.filter((l) => l.source === s).reduce((a, l) => a + l.value, 0)), color: "#0891b2", format: (v) => "€" + Math.round(v / 1000) + "k" });
+    const board = OWNERS.map((o) => ({ owner: o, deals: L.filter((l) => l.owner === o).length, won: L.filter((l) => l.owner === o && l.stage === "Won").reduce((a, l) => a + l.value, 0), open: L.filter((l) => l.owner === o && !["Won", "Lost"].includes(l.stage)).reduce((a, l) => a + l.value, 0) }));
+    table($("#r3"), { rows: () => board, cols: [{ key: "owner", label: "Rep", render: (r) => `<div class="row">${avatar(r.owner)} ${esc(r.owner)}</div>` }, { key: "deals", label: "Deals" }, { key: "open", label: "Open pipeline", render: (r) => money(r.open) }, { key: "won", label: "Won", render: (r) => money(r.won) }] });
+    $("#csv").addEventListener("click", () => {
+      const csv = "Company,Contact,Email,Stage,Value,Owner\n" + L.map((l) => [l.company, l.contact, l.email, l.stage, l.value, l.owner].join(",")).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "leads.csv"; a.click(); toast("CSV exported");
+    });
+  }
+};
+
+function openLead(id) {
+  const l = S().leads.find((x) => x.id === id);
+  modal(`<div class="spread"><h2>${esc(l.company)}</h2>${stageBadge(l.stage)}</div>
+    <div class="grid g2" style="margin:12px 0">
+      <div><div class="muted small">Contact</div><b>${esc(l.contact)}</b><div class="small">${esc(l.email)}</div></div>
+      <div><div class="muted small">Deal value</div><b>${money(l.value)}</b></div>
+      <div><div class="muted small">Owner</div>${esc(l.owner)}</div>
+      <div><div class="muted small">Source</div>${esc(l.source)}</div>
+    </div>
+    <div class="field"><label>Move to stage</label><select id="ms">${STAGES.map((s) => `<option ${s === l.stage ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+    <div class="field"><label>Log a note</label><textarea id="mn" rows="3" placeholder="e.g. Called Erik, he wants a demo next week"></textarea></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Close</button><button class="btn primary" id="msave">Save</button></div>`, (m) => {
+    $("#msave", m).addEventListener("click", () => {
+      l.stage = $("#ms", m).value;
+      const note = $("#mn", m).value.trim();
+      S().activity.unshift({ who: "Anna Petrova", what: note ? `added a note on ${l.company}: “${note}”` : `updated ${l.company}`, when: "Just now" });
+      save(); closeModal(); toast("Lead updated"); go(currentView());
+    });
+  });
+}
+
+function newLead() {
+  modal(`<h2>New lead</h2>
+    <div class="grid g2">
+      <div class="field"><label>Company *</label><input id="nc"></div>
+      <div class="field"><label>Contact name *</label><input id="nn"></div>
+      <div class="field"><label>Email</label><input id="ne" type="email"></div>
+      <div class="field"><label>Deal value (EUR)</label><input id="nv" type="number" value="10000"></div>
+      <div class="field"><label>Owner</label><select id="no">${OWNERS.map((o) => `<option>${o}</option>`).join("")}</select></div>
+      <div class="field"><label>Source</label><select id="nsrc"><option>Website</option><option>Referral</option><option>LinkedIn</option><option>Trade show</option><option>Cold email</option></select></div>
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="ns">Create lead</button></div>`, (m) => {
+    $("#ns", m).addEventListener("click", () => {
+      const company = $("#nc", m).value.trim(), contact = $("#nn", m).value.trim();
+      if (!company || !contact) return toast("Company and contact are required");
+      S().leads.unshift({ id: uid(), company, contact, email: $("#ne", m).value, value: +$("#nv", m).value || 0, stage: "New", owner: $("#no", m).value, source: $("#nsrc", m).value, created: new Date().toISOString().slice(0, 10) });
+      S().activity.unshift({ who: "Anna Petrova", what: `created lead ${company}`, when: "Just now" });
+      save(); closeModal(); toast("Lead created"); go(currentView());
+    });
+  });
+}
+
+const currentView = () => location.hash.slice(1) || "dashboard";
+const go = router(views, "dashboard");
+$("#newLead").addEventListener("click", newLead);
+$("#reset").addEventListener("click", () => { db.reset(); go(currentView()); toast("Demo data reset"); });
+</script>
+</body>
+</html>

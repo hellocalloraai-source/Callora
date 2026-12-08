@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookEase Customer Portal — Callora Demo</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .svc{cursor:pointer;transition:.15s}
+  .svc:hover{border-color:var(--brand)}
+  .svc.on{border-color:var(--brand);background:var(--brand-soft)}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+  .cal .dow{font-size:11px;color:var(--muted);font-weight:600}
+  .day{padding:10px 0;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit}
+  .day:disabled{opacity:.35;cursor:not-allowed;background:#f8fafc}
+  .day.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .slot{padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font:inherit}
+  .slot.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .slot:disabled{text-decoration:line-through;opacity:.4;cursor:not-allowed}
+  .sched{display:grid;grid-template-columns:70px repeat(3,1fr);font-size:12px}
+  .sched div{border-bottom:1px solid var(--line);border-right:1px solid var(--line);min-height:42px;padding:4px}
+  .appt{background:var(--brand-soft);border-left:3px solid var(--brand);border-radius:4px;padding:3px 6px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="mark">📅</span> BookEase</div>
+    <button class="nav-item" data-view="book">➕ Book appointment</button>
+    <button class="nav-item" data-view="mine">🗓️ My bookings</button>
+    <button class="nav-item" data-view="schedule">👩‍⚕️ Staff schedule</button>
+    <button class="nav-item" data-view="settings">⚙️ Business settings</button>
+    <div class="foot">Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="title">Book an appointment</h1><div class="muted small">Online booking for clinics, salons and service businesses</div></div>
+      <div class="row"><span class="demo-banner">Interactive demo · sample data</span><button class="btn" id="reset">Reset data</button></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<script src="../assets/ui.js"></script>
+<script>
+const { $, $$, esc, money, date, avatar, toast, modal, closeModal, router, table, store, uid } = UI;
+
+const SERVICES = [
+  { id: "s1", name: "General consultation", mins: 30, price: 60, icon: "🩺" },
+  { id: "s2", name: "Physiotherapy session", mins: 45, price: 75, icon: "💪" },
+  { id: "s3", name: "Dental check-up & clean", mins: 60, price: 90, icon: "🦷" },
+  { id: "s4", name: "Nutrition coaching", mins: 30, price: 50, icon: "🥗" },
+  { id: "s5", name: "Follow-up (video call)", mins: 15, price: 30, icon: "💻" },
+  { id: "s6", name: "Massage therapy", mins: 60, price: 70, icon: "💆" }
+];
+const STAFF = ["Dr. Elena Popova", "Mark Jensen", "Sara Lindqvist"];
+const TIMES = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "13:00", "13:30", "14:00", "14:30", "15:00", "16:00"];
+const BASE = new Date("2026-12-08");
+const iso = (d) => d.toISOString().slice(0, 10);
+const addDays = (n) => { const d = new Date(BASE); d.setDate(d.getDate() + n); return d; };
+
+const db = store("callora-booking", { bookings: [
+  { id: "b1", svc: "s2", staff: "Mark Jensen", date: iso(addDays(1)), time: "10:00", name: "Alex Morgan", email: "alex@example.com", status: "Confirmed" },
+  { id: "b2", svc: "s1", staff: "Dr. Elena Popova", date: iso(addDays(1)), time: "09:30", name: "Iva Stoyanova", email: "iva@example.com", status: "Confirmed" },
+  { id: "b3", svc: "s3", staff: "Sara Lindqvist", date: iso(addDays(2)), time: "14:00", name: "Alex Morgan", email: "alex@example.com", status: "Confirmed" },
+  { id: "b4", svc: "s6", staff: "Mark Jensen", date: iso(addDays(1)), time: "13:00", name: "Peter Hall", email: "peter@example.com", status: "Confirmed" },
+  { id: "b5", svc: "s4", staff: "Dr. Elena Popova", date: iso(addDays(-6)), time: "11:00", name: "Alex Morgan", email: "alex@example.com", status: "Completed" }
+] });
+const S = () => db.get();
+const save = () => db.set(S());
+const svc = (id) => SERVICES.find((s) => s.id === id);
+const taken = (d, staff) => S().bookings.filter((b) => b.date === d && b.staff === staff && b.status === "Confirmed").map((b) => b.time);
+
+const views = {
+  book(root) {
+    $("#title").textContent = "Book an appointment";
+    const sel = { svc: null, staff: STAFF[0], date: null, time: null };
+    const draw = () => {
+      const days = Array.from({ length: 21 }, (_, i) => addDays(i));
+      const pad = (BASE.getDay() + 6) % 7;
+      root.innerHTML = `<div class="grid g2">
+        <div class="stack">
+          <div class="card"><h3>1. Choose a service</h3><div class="grid g2">${SERVICES.map((s) => `<div class="card svc ${sel.svc === s.id ? "on" : ""}" data-s="${s.id}" style="padding:12px;box-shadow:none"><div class="spread"><span style="font-size:22px">${s.icon}</span><b>${money(s.price)}</b></div><b>${esc(s.name)}</b><div class="muted small">${s.mins} min</div></div>`).join("")}</div></div>
+          <div class="card"><h3>2. Choose a specialist</h3><div class="row">${STAFF.map((p) => `<button class="btn ${sel.staff === p ? "primary" : ""}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div></div>
+        </div>
+        <div class="stack">
+          <div class="card"><h3>3. Pick a date — December 2026</h3><div class="cal">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => `<div class="dow">${d}</div>`).join("")}${"<div></div>".repeat(pad)}
+            ${days.map((d) => `<button class="day ${sel.date === iso(d) ? "on" : ""}" data-d="${iso(d)}" ${d.getDay() === 0 ? "disabled" : ""}>${d.getDate()}</button>`).join("")}</div></div>
+          <div class="card"><h3>4. Pick a time</h3>${sel.date ? `<div class="slots">${TIMES.map((t) => `<button class="slot ${sel.time === t ? "on" : ""}" data-t="${t}" ${taken(sel.date, sel.staff).includes(t) ? "disabled" : ""}>${t}</button>`).join("")}</div>` : `<div class="muted">Select a date to see available times.</div>`}</div>
+          <div class="card"><div class="spread"><div>${sel.svc ? `<b>${esc(svc(sel.svc).name)}</b> with ${esc(sel.staff)}<div class="muted small">${sel.date ? date(sel.date) : "—"} ${sel.time || ""}</div>` : `<span class="muted">Your booking summary appears here.</span>`}</div><button class="btn primary" id="cont" ${sel.svc && sel.date && sel.time ? "" : "disabled"}>Continue</button></div></div>
+        </div></div>`;
+      $$("[data-s]", root).forEach((e) => e.addEventListener("click", () => { sel.svc = e.dataset.s; draw(); }));
+      $$("[data-p]", root).forEach((e) => e.addEventListener("click", () => { sel.staff = e.dataset.p; sel.time = null; draw(); }));
+      $$("[data-d]", root).forEach((e) => e.addEventListener("click", () => { sel.date = e.dataset.d; sel.time = null; draw(); }));
+      $$("[data-t]", root).forEach((e) => e.addEventListener("click", () => { sel.time = e.dataset.t; draw(); }));
+      $("#cont").addEventListener("click", () => confirmBooking(sel));
+    };
+    draw();
+  },
+
+  mine(root) {
+    $("#title").textContent = "My bookings";
+    const draw = () => {
+      const mine = S().bookings.filter((b) => b.email === "alex@example.com").sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      const up = mine.filter((b) => b.status === "Confirmed"), past = mine.filter((b) => b.status !== "Confirmed");
+      const card = (b) => `<div class="card spread"><div class="row"><span style="font-size:28px">${svc(b.svc).icon}</span><div><b>${esc(svc(b.svc).name)}</b><div class="muted small">${date(b.date)} at ${b.time} · ${esc(b.staff)}</div></div></div>
+        <div class="row"><span class="badge ${b.status === "Confirmed" ? "ok" : b.status === "Cancelled" ? "bad" : ""}">${b.status}</span>${b.status === "Confirmed" ? `<button class="btn sm" data-ics="${b.id}">Add to calendar</button><button class="btn sm danger" data-cancel="${b.id}">Cancel</button>` : ""}</div></div>`;
+      root.innerHTML = `<h3>Upcoming</h3><div class="stack">${up.map(card).join("") || `<div class="card empty">No upcoming bookings.</div>`}</div><h3 style="margin-top:20px">Past & cancelled</h3><div class="stack">${past.map(card).join("") || `<div class="muted">None</div>`}</div>`;
+      $$("[data-cancel]", root).forEach((b) => b.addEventListener("click", () => modal(`<h2>Cancel booking?</h2><p class="muted">Free cancellation up to 24 hours before your appointment.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Keep it</button><button class="btn primary" id="yes">Cancel booking</button></div>`, (m) => $("#yes", m).addEventListener("click", () => { S().bookings.find((x) => x.id === b.dataset.cancel).status = "Cancelled"; save(); closeModal(); draw(); toast("Booking cancelled · confirmation email sent"); }))));
+      $$("[data-ics]", root).forEach((b) => b.addEventListener("click", () => {
+        const x = S().bookings.find((y) => y.id === b.dataset.ics); const dt = x.date.replace(/-/g, "") + "T" + x.time.replace(":", "") + "00";
+        const ics = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:${dt}\nSUMMARY:${svc(x.svc).name} with ${x.staff}\nEND:VEVENT\nEND:VCALENDAR`;
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "appointment.ics"; a.click();
+      }));
+    };
+    draw();
+  },
+
+  schedule(root) {
+    $("#title").textContent = "Staff schedule";
+    let day = iso(addDays(1));
+    const draw = () => {
+      const list = S().bookings.filter((b) => b.date === day && b.status === "Confirmed");
+      root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:12px"><div class="row"><button class="btn sm" id="prev">‹</button><b>${date(day)}</b><button class="btn sm" id="next">›</button></div><span class="muted small">${list.length} appointments</span></div>
+        <div class="sched"><div></div>${STAFF.map((s) => `<div class="row" style="font-weight:600">${avatar(s)} ${esc(s)}</div>`).join("")}
+        ${TIMES.map((t) => `<div class="muted">${t}</div>${STAFF.map((s) => { const b = list.find((x) => x.staff === s && x.time === t); return `<div>${b ? `<div class="appt"><b>${esc(b.name)}</b><br>${esc(svc(b.svc).name)}</div>` : ""}</div>`; }).join("")}`).join("")}</div></div>`;
+      $("#prev").addEventListener("click", () => { const d = new Date(day); d.setDate(d.getDate() - 1); day = iso(d); draw(); });
+      $("#next").addEventListener("click", () => { const d = new Date(day); d.setDate(d.getDate() + 1); day = iso(d); draw(); });
+    };
+    draw();
+  },
+
+  settings(root) {
+    $("#title").textContent = "Business settings";
+    root.innerHTML = `<div class="grid g2"><div class="card"><h3>Opening hours</h3>${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((d, i) => `<div class="spread" style="padding:6px 0"><span>${d}</span>${i === 6 ? `<span class="badge">Closed</span>` : `<span class="row"><input value="${i === 5 ? "10:00" : "09:00"}" style="width:80px"> – <input value="${i === 5 ? "14:00" : "17:00"}" style="width:80px"></span>`}</div>`).join("")}</div>
+      <div class="card"><h3>Notifications & integrations</h3>${[["Email confirmations", 1], ["SMS reminders 24h before", 1], ["WhatsApp reminders", 0], ["Google Calendar sync", 1], ["Online payment at booking (Stripe)", 0], ["AI voice receptionist answers calls & books slots", 1]].map(([l, on]) => `<label class="spread" style="padding:8px 0;font-weight:400;border-bottom:1px solid var(--line)"><span>${l}</span><input type="checkbox" ${on ? "checked" : ""} style="width:auto"></label>`).join("")}
+      <div class="field" style="margin-top:12px"><label>Cancellation policy</label><select><option>Free cancellation up to 24h</option><option>Up to 48h</option><option>No free cancellation</option></select></div>
+      <button class="btn primary" onclick="UI.toast('Settings saved')">Save settings</button></div></div>`;
+  }
+};
+
+function confirmBooking(sel) {
+  const s = svc(sel.svc);
+  modal(`<h2>Confirm your booking</h2><div class="card" style="box-shadow:none;margin-bottom:12px"><b>${s.icon} ${esc(s.name)}</b><div class="muted small">${date(sel.date)} at ${sel.time} · ${esc(sel.staff)} · ${s.mins} min · ${money(s.price)}</div></div>
+    <div class="field"><label>Full name</label><input id="bn" value="Alex Morgan"></div><div class="field"><label>Email</label><input id="be" value="alex@example.com"></div><div class="field"><label>Phone</label><input id="bp" placeholder="+359 …"></div>
+    <div class="field"><label>Notes for the specialist (optional)</label><textarea id="bt" rows="2"></textarea></div>
+    <label class="row" style="font-weight:400"><input type="checkbox" checked style="width:auto"> Send me an SMS reminder</label>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Back</button><button class="btn primary" id="ok">Confirm booking</button></div>`, (m) => {
+    $("#ok", m).addEventListener("click", () => {
+      const name = $("#bn", m).value.trim(), email = $("#be", m).value.trim();
+      if (!name || !email) return toast("Name and email are required");
+      S().bookings.push({ id: uid(), svc: sel.svc, staff: sel.staff, date: sel.date, time: sel.time, name, email, status: "Confirmed" });
+      save();
+      modal(`<div style="text-align:center"><div style="font-size:52px">✅</div><h2>You're booked!</h2><p>${esc(s.name)} with ${esc(sel.staff)}<br><b>${date(sel.date)} at ${sel.time}</b></p><p class="muted small">A confirmation has been sent to ${esc(email)}.</p><button class="btn primary" id="seeMine">View my bookings</button></div>`, (m2) => $("#seeMine", m2).addEventListener("click", () => { closeModal(); go("mine"); }));
+    });
+  });
+}
+
+const go = router(views, "book");
+$("#reset").addEventListener("click", () => { db.reset(); go("book"); toast("Demo data reset"); });
+</script>
+</body>
+</html>

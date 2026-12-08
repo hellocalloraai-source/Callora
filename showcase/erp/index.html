@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpsCore ERP (HR & Inventory) — Callora Demo</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="mark">⚙️</span> OpsCore ERP</div>
+    <button class="nav-item" data-view="home">🏠 Overview</button>
+    <div class="small" style="padding:10px 10px 4px;color:#64748b">PEOPLE</div>
+    <button class="nav-item" data-view="employees">👥 Employees</button>
+    <button class="nav-item" data-view="leave">🌴 Leave requests</button>
+    <div class="small" style="padding:10px 10px 4px;color:#64748b">OPERATIONS</div>
+    <button class="nav-item" data-view="inventory">📦 Inventory</button>
+    <button class="nav-item" data-view="purchasing">🧾 Purchase orders</button>
+    <div class="foot">Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="title">Overview</h1><div class="muted small">HR, inventory and purchasing in one back office</div></div>
+      <div class="row"><span class="demo-banner">Interactive demo · sample data</span><button class="btn" id="reset">Reset data</button></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<script src="../assets/ui.js"></script>
+<script>
+const { $, $$, esc, money, num, date, avatar, toast, modal, closeModal, router, table, barChart, donut, store, uid } = UI;
+
+const DEPTS = ["Engineering", "Sales", "Operations", "Finance", "HR"];
+const seed = {
+  employees: [
+    { id: "e1", name: "Nikolai Dimov", role: "Senior .NET Developer", dept: "Engineering", email: "nikolai@opscore.example", start: "2022-03-14", salary: 4200, status: "Active", leaveLeft: 14 },
+    { id: "e2", name: "Hanna Berg", role: "Sales Manager", dept: "Sales", email: "hanna@opscore.example", start: "2021-09-01", salary: 3900, status: "Active", leaveLeft: 9 },
+    { id: "e3", name: "Ravi Menon", role: "Java Developer", dept: "Engineering", email: "ravi@opscore.example", start: "2023-06-19", salary: 3600, status: "Active", leaveLeft: 18 },
+    { id: "e4", name: "Lucia Romano", role: "Warehouse Lead", dept: "Operations", email: "lucia@opscore.example", start: "2020-01-08", salary: 2900, status: "On leave", leaveLeft: 3 },
+    { id: "e5", name: "Georgi Atanasov", role: "Financial Controller", dept: "Finance", email: "georgi@opscore.example", start: "2019-11-25", salary: 4500, status: "Active", leaveLeft: 11 },
+    { id: "e6", name: "Emma Clarke", role: "HR Business Partner", dept: "HR", email: "emma@opscore.example", start: "2024-02-05", salary: 3300, status: "Active", leaveLeft: 20 },
+    { id: "e7", name: "Petra Novakova", role: "QA Engineer", dept: "Engineering", email: "petra@opscore.example", start: "2025-04-01", salary: 3000, status: "Probation", leaveLeft: 10 },
+    { id: "e8", name: "Samir Haddad", role: "Logistics Coordinator", dept: "Operations", email: "samir@opscore.example", start: "2023-10-16", salary: 2700, status: "Active", leaveLeft: 15 }
+  ],
+  leave: [
+    { id: "lv1", emp: "e3", type: "Annual", from: "2026-12-21", to: "2026-12-31", days: 7, reason: "Family holiday", status: "Pending" },
+    { id: "lv2", emp: "e2", type: "Annual", from: "2026-12-14", to: "2026-12-16", days: 3, reason: "Personal", status: "Pending" },
+    { id: "lv3", emp: "e7", type: "Sick", from: "2026-12-08", to: "2026-12-08", days: 1, reason: "Flu", status: "Pending" },
+    { id: "lv4", emp: "e4", type: "Parental", from: "2026-11-15", to: "2027-01-15", days: 44, reason: "Parental leave", status: "Approved" },
+    { id: "lv5", emp: "e1", type: "Annual", from: "2026-10-06", to: "2026-10-10", days: 5, reason: "Travel", status: "Approved" }
+  ],
+  items: [
+    { id: "i1", sku: "LAP-14-PRO", name: "Laptop 14\" Pro", cat: "IT equipment", qty: 12, min: 10, cost: 1150, loc: "WH-Sofia A1" },
+    { id: "i2", sku: "MON-27-4K", name: "Monitor 27\" 4K", cat: "IT equipment", qty: 6, min: 8, cost: 320, loc: "WH-Sofia A2" },
+    { id: "i3", sku: "CHR-ERG-01", name: "Ergonomic office chair", cat: "Furniture", qty: 24, min: 10, cost: 210, loc: "WH-Plovdiv B1" },
+    { id: "i4", sku: "PAP-A4-500", name: "A4 paper (box of 5 reams)", cat: "Consumables", qty: 3, min: 15, cost: 22, loc: "WH-Sofia C3" },
+    { id: "i5", sku: "HDS-USB-BT", name: "Wireless headset", cat: "IT equipment", qty: 31, min: 12, cost: 85, loc: "WH-Sofia A3" },
+    { id: "i6", sku: "DSK-STD-160", name: "Standing desk 160 cm", cat: "Furniture", qty: 4, min: 5, cost: 460, loc: "WH-Plovdiv B2" },
+    { id: "i7", sku: "TON-HP-26A", name: "Printer toner 26A", cat: "Consumables", qty: 9, min: 6, cost: 74, loc: "WH-Sofia C1" }
+  ],
+  pos: [
+    { id: "PO-1088", supplier: "TechSupply EU", items: "Monitor 27\" 4K × 10", total: 3200, status: "Sent", date: "2026-12-04", eta: "2026-12-12" },
+    { id: "PO-1087", supplier: "OfficePro Ltd", items: "A4 paper × 40", total: 880, status: "Approved", date: "2026-12-03", eta: "2026-12-10" },
+    { id: "PO-1086", supplier: "ErgoWorks", items: "Standing desk 160 cm × 6", total: 2760, status: "Received", date: "2026-11-24", eta: "2026-12-02" }
+  ]
+};
+const db = store("callora-erp", seed);
+const S = () => db.get();
+const save = () => db.set(S());
+const E = (id) => S().employees.find((e) => e.id === id);
+const low = () => S().items.filter((i) => i.qty < i.min);
+
+const views = {
+  home(root) {
+    $("#title").textContent = "Overview";
+    const pend = S().leave.filter((l) => l.status === "Pending");
+    const stockVal = S().items.reduce((a, i) => a + i.qty * i.cost, 0);
+    root.innerHTML = `<div class="grid g4">
+      <div class="card kpi"><div class="label">Headcount</div><div class="value">${S().employees.length}</div><div class="delta up">+2 this quarter</div></div>
+      <div class="card kpi"><div class="label">Pending leave</div><div class="value">${pend.length}</div><div class="delta muted">awaiting approval</div></div>
+      <div class="card kpi"><div class="label">Stock value</div><div class="value">${money(stockVal)}</div><div class="delta muted">${S().items.length} SKUs</div></div>
+      <div class="card kpi"><div class="label">Low-stock items</div><div class="value ${low().length ? "down" : ""}">${low().length}</div><div class="delta muted">below reorder level</div></div></div>
+      <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Headcount by department</h3><div id="h1"></div></div><div class="card"><h3>Monthly payroll (EUR)</h3><div id="h2"></div></div></div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card"><div class="spread"><h3>Leave awaiting approval</h3><a href="#" data-go="leave">Open</a></div>${pend.map((l) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">${avatar(E(l.emp).name)}<div style="flex:1"><b>${esc(E(l.emp).name)}</b><div class="muted small">${l.type} · ${date(l.from)} – ${date(l.to)} (${l.days}d)</div></div></div>`).join("") || `<div class="muted">All caught up.</div>`}</div>
+        <div class="card"><div class="spread"><h3>Reorder alerts</h3><a href="#" data-go="inventory">Open</a></div>${low().map((i) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(i.name)}</b><div class="muted small">${i.sku} · ${i.loc}</div></span><span class="badge bad">${i.qty} / min ${i.min}</span></div>`).join("") || `<div class="muted">Stock levels healthy.</div>`}</div></div>`;
+    const pal = ["#4f46e5", "#0891b2", "#059669", "#d97706", "#db2777"];
+    donut($("#h1"), { parts: DEPTS.map((d, i) => ({ label: d, value: S().employees.filter((e) => e.dept === d).length, color: pal[i] })) });
+    barChart($("#h2"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], values: [25100, 25100, 26800, 27900, 28100, 28100], color: "#4f46e5", format: (v) => "€" + Math.round(v / 1000) + "k" });
+    $$("[data-go]", root).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.go); }));
+  },
+
+  employees(root) {
+    $("#title").textContent = "Employees";
+    root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:12px"><div class="row"><input class="search" id="q" placeholder="Search name, role, email…"><select id="fd" style="max-width:170px"><option value="">All departments</option>${DEPTS.map((d) => `<option>${d}</option>`).join("")}</select></div><button class="btn primary" id="add">+ Add employee</button></div><div id="et"></div></div>`;
+    const t = table($("#et"), { rows: () => S().employees.filter((e) => !$("#fd").value || e.dept === $("#fd").value), searchKeys: ["name", "role", "email"], searchInput: $("#q"), cols: [
+      { key: "name", label: "Employee", render: (r) => `<div class="row">${avatar(r.name)}<div><b>${esc(r.name)}</b><div class="muted small">${esc(r.email)}</div></div></div>` },
+      { key: "role", label: "Role" }, { key: "dept", label: "Department", render: (r) => `<span class="badge brand">${r.dept}</span>` },
+      { key: "start", label: "Start date", render: (r) => date(r.start) }, { key: "salary", label: "Monthly salary", render: (r) => money(r.salary) },
+      { key: "leaveLeft", label: "Leave left", render: (r) => `${r.leaveLeft} days` },
+      { key: "status", label: "Status", render: (r) => `<span class="badge ${r.status === "Active" ? "ok" : r.status === "On leave" ? "info" : "warn"}">${r.status}</span>` }] });
+    $("#fd").addEventListener("change", t.redraw);
+    $("#add").addEventListener("click", () => modal(`<h2>Add employee</h2><div class="grid g2">
+      <div class="field"><label>Full name</label><input id="n"></div><div class="field"><label>Email</label><input id="em" type="email"></div>
+      <div class="field"><label>Role</label><input id="r"></div><div class="field"><label>Department</label><select id="d">${DEPTS.map((d) => `<option>${d}</option>`).join("")}</select></div>
+      <div class="field"><label>Start date</label><input id="s" type="date" value="2027-01-04"></div><div class="field"><label>Monthly salary (EUR)</label><input id="sal" type="number" value="3000"></div></div>
+      <label class="row" style="font-weight:400"><input type="checkbox" checked style="width:auto"> Send onboarding checklist & IT equipment request</label>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Cancel</button><button class="btn primary" id="sv">Add employee</button></div>`, (m) => {
+      $("#sv", m).addEventListener("click", () => {
+        const name = $("#n", m).value.trim(); if (!name) return toast("Name is required");
+        S().employees.push({ id: uid(), name, email: $("#em", m).value, role: $("#r", m).value || "New hire", dept: $("#d", m).value, start: $("#s", m).value, salary: +$("#sal", m).value || 0, status: "Probation", leaveLeft: 20 });
+        save(); closeModal(); t.redraw(); toast("Employee added · onboarding tasks created");
+      });
+    }));
+  },
+
+  leave(root) {
+    $("#title").textContent = "Leave requests";
+    const draw = () => {
+      const L = S().leave.slice().sort((a, b) => (a.status === "Pending" ? -1 : 1) - (b.status === "Pending" ? -1 : 1));
+      root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:10px"><h3>All requests</h3><button class="btn primary" id="req">+ Request leave</button></div><div id="lt"></div></div>`;
+      table($("#lt"), { rows: () => L, cols: [
+        { key: "emp", label: "Employee", render: (r) => `<div class="row">${avatar(E(r.emp).name)} ${esc(E(r.emp).name)}</div>` },
+        { key: "type", label: "Type" }, { key: "from", label: "Dates", render: (r) => `${date(r.from)} – ${date(r.to)}` }, { key: "days", label: "Days" }, { key: "reason", label: "Reason" },
+        { key: "status", label: "Status", render: (r) => r.status === "Pending" ? `<div class="row"><button class="btn sm" data-ap="${r.id}">✓ Approve</button><button class="btn sm danger" data-rj="${r.id}">✕ Reject</button></div>` : `<span class="badge ${r.status === "Approved" ? "ok" : "bad"}">${r.status}</span>` }] });
+      $$("[data-ap]", root).forEach((b) => b.addEventListener("click", () => { const l = S().leave.find((x) => x.id === b.dataset.ap); l.status = "Approved"; if (l.type === "Annual") E(l.emp).leaveLeft = Math.max(0, E(l.emp).leaveLeft - l.days); save(); draw(); toast("Leave approved · employee notified"); }));
+      $$("[data-rj]", root).forEach((b) => b.addEventListener("click", () => { S().leave.find((x) => x.id === b.dataset.rj).status = "Rejected"; save(); draw(); toast("Leave rejected · employee notified"); }));
+      $("#req").addEventListener("click", () => modal(`<h2>Request leave</h2><div class="field"><label>Employee</label><select id="le">${S().employees.map((e) => `<option value="${e.id}">${esc(e.name)} (${e.leaveLeft}d left)</option>`).join("")}</select></div>
+        <div class="grid g2"><div class="field"><label>From</label><input type="date" id="lf" value="2027-01-11"></div><div class="field"><label>To</label><input type="date" id="lto" value="2027-01-15"></div></div>
+        <div class="grid g2"><div class="field"><label>Type</label><select id="lty"><option>Annual</option><option>Sick</option><option>Unpaid</option><option>Parental</option></select></div><div class="field"><label>Reason</label><input id="lr"></div></div>
+        <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="ls">Submit request</button></div>`, (m) => {
+        $("#ls", m).addEventListener("click", () => {
+          const from = $("#lf", m).value, to = $("#lto", m).value;
+          const days = Math.max(1, Math.round((new Date(to) - new Date(from)) / 864e5) + 1);
+          if (new Date(to) < new Date(from)) return toast("End date must be after start date");
+          S().leave.push({ id: uid(), emp: $("#le", m).value, type: $("#lty", m).value, from, to, days, reason: $("#lr", m).value || "—", status: "Pending" });
+          save(); closeModal(); draw(); toast("Leave request submitted to manager");
+        });
+      }));
+    };
+    draw();
+  },
+
+  inventory(root) {
+    $("#title").textContent = "Inventory";
+    root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:12px"><input class="search" id="q" placeholder="Search SKU or item…"><label class="row" style="font-weight:400"><input type="checkbox" id="lo" style="width:auto"> Low stock only</label></div><div id="it"></div></div>`;
+    const t = table($("#it"), { rows: () => S().items.filter((i) => !$("#lo").checked || i.qty < i.min), searchKeys: ["sku", "name"], searchInput: $("#q"), cols: [
+      { key: "sku", label: "SKU", render: (r) => `<code>${r.sku}</code>` }, { key: "name", label: "Item", render: (r) => `<b>${esc(r.name)}</b><div class="muted small">${r.cat}</div>` }, { key: "loc", label: "Location" },
+      { key: "qty", label: "On hand", render: (r) => `<span class="badge ${r.qty < r.min ? "bad" : r.qty < r.min * 1.5 ? "warn" : "ok"}">${r.qty}</span> <span class="muted small">min ${r.min}</span>` },
+      { key: "cost", label: "Unit cost", render: (r) => money(r.cost) }, { key: "id", label: "Value", render: (r) => money(r.qty * r.cost) },
+      { key: "id", label: "", render: (r) => `<div class="row"><button class="btn sm" data-adj="${r.id}">Adjust</button>${r.qty < r.min ? `<button class="btn sm primary" data-po="${r.id}">Reorder</button>` : ""}</div>` }] });
+    $("#lo").addEventListener("change", t.redraw);
+    $("#it").addEventListener("click", (e) => {
+      const a = e.target.closest("[data-adj]"), p = e.target.closest("[data-po]");
+      if (a) { const i = S().items.find((x) => x.id === a.dataset.adj); modal(`<h2>Adjust stock</h2><p><b>${esc(i.name)}</b> · currently ${i.qty}</p><div class="grid g2"><div class="field"><label>Change (+/−)</label><input type="number" id="ch" value="5"></div><div class="field"><label>Reason</label><select><option>Goods received</option><option>Issued to employee</option><option>Stock count correction</option><option>Damaged</option></select></div></div><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="ok">Save</button></div>`, (m) => $("#ok", m).addEventListener("click", () => { i.qty = Math.max(0, i.qty + (+$("#ch", m).value || 0)); save(); closeModal(); t.redraw(); toast("Stock updated · movement logged"); })); }
+      if (p) { const i = S().items.find((x) => x.id === p.dataset.po); const q = i.min * 2 - i.qty; S().pos.unshift({ id: "PO-" + (1089 + S().pos.length - 3), supplier: "TechSupply EU", items: `${i.name} × ${q}`, total: q * i.cost, status: "Draft", date: new Date().toISOString().slice(0, 10), eta: "—" }); save(); toast(`Draft PO created for ${q} × ${i.name}`); }
+    });
+  },
+
+  purchasing(root) {
+    $("#title").textContent = "Purchase orders";
+    const flow = ["Draft", "Approved", "Sent", "Received"];
+    const draw = () => {
+      root.innerHTML = `<div class="card"><h3>Purchase orders</h3><p class="muted small">Approval workflow: Draft → Approved (manager) → Sent to supplier → Received (stock updated automatically)</p><div id="pt"></div></div>`;
+      table($("#pt"), { rows: () => S().pos, cols: [
+        { key: "id", label: "PO", render: (r) => `<b>${r.id}</b>` }, { key: "supplier", label: "Supplier" }, { key: "items", label: "Items" },
+        { key: "total", label: "Total", render: (r) => money(r.total) }, { key: "date", label: "Created", render: (r) => date(r.date) },
+        { key: "status", label: "Status", render: (r) => `<span class="badge ${r.status === "Received" ? "ok" : r.status === "Draft" ? "" : "info"}">${r.status}</span>` },
+        { key: "id", label: "", render: (r) => r.status !== "Received" ? `<button class="btn sm primary" data-adv="${r.id}">${{ Draft: "Approve", Approved: "Send to supplier", Sent: "Mark received" }[r.status]}</button>` : "" }] });
+      $$("[data-adv]", root).forEach((b) => b.addEventListener("click", () => {
+        const po = S().pos.find((x) => x.id === b.dataset.adv); po.status = flow[flow.indexOf(po.status) + 1];
+        if (po.status === "Received") { const m = po.items.match(/^(.*) × (\d+)$/); const it = m && S().items.find((i) => i.name === m[1]); if (it) it.qty += +m[2]; }
+        save(); draw(); toast(`${po.id} → ${po.status}`);
+      }));
+    };
+    draw();
+  }
+};
+
+const go = router(views, "home");
+$("#reset").addEventListener("click", () => { db.reset(); go("home"); toast("Demo data reset"); });
+</script>
+</body>
+</html>

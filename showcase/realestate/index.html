@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeQuest Property Portal — Callora Demo</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  header.top{background:#fff;border-bottom:1px solid var(--line)}
+  header.top .in{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px}
+  .brand{font-weight:800;font-size:19px}.brand span{color:#059669}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px}
+  .filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:10px;align-items:end}
+  .split{display:grid;grid-template-columns:1fr 420px;gap:18px;margin-top:18px}
+  .listing{display:grid;grid-template-columns:200px 1fr;padding:0;overflow:hidden;cursor:pointer;transition:.15s}
+  .listing:hover,.listing.hl{border-color:#059669;box-shadow:0 6px 24px rgba(5,150,105,.15)}
+  .listing .img{display:grid;place-items:center;font-size:60px;min-height:150px}
+  .listing .body{padding:14px 16px}
+  .price{font-size:20px;font-weight:800}
+  .map{position:sticky;top:16px;height:560px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#e7efe9}
+  .map svg{width:100%;height:100%}
+  .pin{cursor:pointer}
+  .pin rect{transition:.15s}
+  .pin.hl rect{fill:#0f172a}
+  .fav{border:0;background:none;font-size:20px;cursor:pointer}
+  .facts{display:flex;gap:14px;color:#334155;font-size:13px;margin:6px 0}
+  @media(max-width:1000px){.split{grid-template-columns:1fr}.map{position:static;height:320px}.filters{grid-template-columns:1fr 1fr}.listing{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand">Home<span>Quest</span></div>
+  <div class="row" style="margin-left:auto"><span class="demo-banner">Real-estate portal demo by Callora</span><button class="btn" id="favBtn">♥ Saved (<span id="fc">0</span>)</button><button class="btn primary" id="agentBtn">Agent dashboard</button></div>
+</div></header>
+
+<div class="wrap" id="portal">
+  <div class="card filters">
+    <div><label>Location or keyword</label><input id="q" placeholder="e.g. Sofia, sea view, garden"></div>
+    <div><label>Type</label><select id="type"><option value="">Any</option><option>Apartment</option><option>House</option><option>Villa</option><option>Studio</option></select></div>
+    <div><label>Deal</label><select id="deal"><option value="">Buy or rent</option><option>Sale</option><option>Rent</option></select></div>
+    <div><label>Min bedrooms</label><select id="beds"><option value="0">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></div>
+    <div><label>Sort</label><select id="sort"><option value="new">Newest</option><option value="low">Price ↑</option><option value="high">Price ↓</option><option value="size">Largest</option></select></div>
+    <button class="btn" id="clear">Clear</button>
+  </div>
+  <div class="split"><div><div class="muted small" id="count" style="margin-bottom:8px"></div><div class="stack" id="list"></div></div><div class="map" id="map"></div></div>
+</div>
+<div class="wrap hidden" id="agent"></div>
+
+<script src="../assets/ui.js"></script>
+<script>
+const { $, $$, esc, money, num, date, toast, modal, closeModal, table, barChart, donut, store, uid } = UI;
+
+const LISTINGS = [
+  { id: "h1", title: "Bright 2-bed apartment near city park", city: "Sofia", area: "Lozenets", type: "Apartment", deal: "Sale", price: 189000, beds: 2, baths: 1, size: 78, icon: "🏢", bg: "#dbeafe", x: 22, y: 30, tags: ["Balcony", "Parking", "Lift"], listed: "2026-12-05" },
+  { id: "h2", title: "Family house with garden", city: "Plovdiv", area: "Kamenitsa", type: "House", deal: "Sale", price: 245000, beds: 4, baths: 2, size: 165, icon: "🏡", bg: "#dcfce7", x: 40, y: 58, tags: ["Garden", "Garage", "Fireplace"], listed: "2026-12-02" },
+  { id: "h3", title: "Sea-view villa with pool", city: "Varna", area: "Euxinograd", type: "Villa", deal: "Sale", price: 620000, beds: 5, baths: 4, size: 310, icon: "🏖️", bg: "#cffafe", x: 82, y: 26, tags: ["Sea view", "Pool", "Smart home"], listed: "2026-11-28" },
+  { id: "h4", title: "Modern studio in the centre", city: "Sofia", area: "Center", type: "Studio", deal: "Rent", price: 650, beds: 1, baths: 1, size: 38, icon: "🛋️", bg: "#fef3c7", x: 26, y: 36, tags: ["Furnished", "Metro"], listed: "2026-12-07" },
+  { id: "h5", title: "Penthouse with mountain views", city: "Sofia", area: "Boyana", type: "Apartment", deal: "Sale", price: 395000, beds: 3, baths: 2, size: 142, icon: "🏙️", bg: "#ede9fe", x: 18, y: 42, tags: ["Terrace", "Parking", "Concierge"], listed: "2026-11-30" },
+  { id: "h6", title: "Townhouse close to the beach", city: "Burgas", area: "Sarafovo", type: "House", deal: "Rent", price: 1400, beds: 3, baths: 2, size: 120, icon: "🏘️", bg: "#fee2e2", x: 78, y: 62, tags: ["Pet friendly", "Garden"], listed: "2026-12-01" },
+  { id: "h7", title: "Renovated 1-bed in old town", city: "Plovdiv", area: "Old Town", type: "Apartment", deal: "Rent", price: 520, beds: 1, baths: 1, size: 52, icon: "🏛️", bg: "#e0e7ff", x: 44, y: 54, tags: ["Renovated", "Historic"], listed: "2026-12-06" },
+  { id: "h8", title: "Ski chalet near Bansko lifts", city: "Bansko", area: "Gondola", type: "Villa", deal: "Sale", price: 288000, beds: 4, baths: 3, size: 190, icon: "🏔️", bg: "#f1f5f9", x: 30, y: 76, tags: ["Sauna", "Ski-in"], listed: "2026-11-25" }
+];
+const L = (id) => LISTINGS.find((l) => l.id === id);
+const db = store("callora-realestate", { favs: [], leads: [
+  { id: "e1", listing: "h3", name: "Thomas Becker", email: "thomas@example.com", msg: "Is a viewing possible next week?", date: "2026-12-07", status: "New" },
+  { id: "e2", listing: "h1", name: "Mila Todorova", email: "mila@example.com", msg: "Is the parking space included?", date: "2026-12-06", status: "Contacted" },
+  { id: "e3", listing: "h5", name: "Oliver Grant", email: "oliver@example.com", msg: "Can you share the floor plan?", date: "2026-12-05", status: "Viewing booked" }
+] });
+const S = () => db.get();
+const save = () => db.set(S());
+const priceTxt = (l) => l.deal === "Rent" ? `${money(l.price)}<span class="small muted" style="font-weight:400"> / month</span>` : money(l.price);
+let hover = null;
+
+function filtered() {
+  const q = $("#q").value.toLowerCase(), t = $("#type").value, d = $("#deal").value, b = +$("#beds").value, s = $("#sort").value;
+  return LISTINGS.filter((l) => (!t || l.type === t) && (!d || l.deal === d) && l.beds >= b && [l.title, l.city, l.area, ...l.tags].join(" ").toLowerCase().includes(q))
+    .sort((a, c) => s === "low" ? a.price - c.price : s === "high" ? c.price - a.price : s === "size" ? c.size - a.size : c.listed.localeCompare(a.listed));
+}
+
+function draw() {
+  const list = filtered();
+  $("#fc").textContent = S().favs.length;
+  $("#count").textContent = `${list.length} properties found`;
+  $("#list").innerHTML = list.map((l) => `<div class="card listing ${hover === l.id ? "hl" : ""}" data-id="${l.id}"><div class="img" style="background:${l.bg}">${l.icon}</div><div class="body">
+    <div class="spread"><span class="badge ${l.deal === "Sale" ? "ok" : "info"}">For ${l.deal.toLowerCase()}</span><button class="fav" data-fav="${l.id}" title="Save">${S().favs.includes(l.id) ? "❤️" : "🤍"}</button></div>
+    <div class="price">${priceTxt(l)}</div><b>${esc(l.title)}</b><div class="muted small">📍 ${esc(l.area)}, ${esc(l.city)}</div>
+    <div class="facts"><span>🛏 ${l.beds} bed</span><span>🛁 ${l.baths} bath</span><span>📐 ${l.size} m²</span></div>
+    <div class="row">${l.tags.map((t) => `<span class="badge">${esc(t)}</span>`).join("")}</div></div></div>`).join("") || `<div class="card empty">No properties match. Try widening your filters.</div>`;
+  const ids = list.map((l) => l.id);
+  $("#map").innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+    <rect width="100" height="100" fill="#e7efe9"/><path d="M70 0 Q75 40 90 55 T100 100 L100 0Z" fill="#bfdbfe"/>
+    <path d="M0 45 Q30 40 50 55 T100 48" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M28 0 Q30 50 22 100" stroke="#fff" stroke-width="1.2" fill="none"/>
+    <text x="86" y="12" font-size="3" fill="#1e40af">Black Sea</text>
+    ${LISTINGS.filter((l) => ids.includes(l.id)).map((l) => `<g class="pin ${hover === l.id ? "hl" : ""}" data-id="${l.id}" transform="translate(${l.x} ${l.y})"><rect x="-8" y="-4" width="16" height="6" rx="3" fill="#059669"/><text x="0" y="0.3" font-size="2.6" fill="#fff" text-anchor="middle" font-weight="700">${l.deal === "Rent" ? "€" + num(l.price) : "€" + Math.round(l.price / 1000) + "k"}</text></g>`).join("")}</svg>`;
+  $$("[data-id]").forEach((el) => {
+    el.addEventListener("mouseenter", () => { hover = el.dataset.id; $$(`[data-id]`).forEach((x) => x.classList.toggle("hl", x.dataset.id === hover)); });
+    el.addEventListener("click", (e) => { if (!e.target.closest("[data-fav]")) openListing(el.dataset.id); });
+  });
+}
+
+function openListing(id) {
+  const l = L(id);
+  const monthly = l.deal === "Sale" ? Math.round(((l.price * 0.8) * (0.045 / 12)) / (1 - Math.pow(1 + 0.045 / 12, -300))) : null;
+  modal(`<div style="background:${l.bg};border-radius:12px;display:grid;place-items:center;font-size:80px;height:180px">${l.icon}</div>
+    <div class="spread" style="margin-top:14px"><div class="price">${priceTxt(l)}</div><span class="badge ${l.deal === "Sale" ? "ok" : "info"}">For ${l.deal.toLowerCase()}</span></div>
+    <h2 style="margin-top:4px">${esc(l.title)}</h2><div class="muted">📍 ${esc(l.area)}, ${esc(l.city)} · listed ${date(l.listed)}</div>
+    <div class="facts"><span>🛏 ${l.beds} bedrooms</span><span>🛁 ${l.baths} bathrooms</span><span>📐 ${l.size} m²</span><span>💶 ${money(Math.round(l.price / l.size))}/m²</span></div>
+    ${monthly ? `<div class="card" style="box-shadow:none;background:#f8fafc;margin:10px 0"><b>Mortgage estimate:</b> ~${money(monthly)}/month <span class="muted small">(20% deposit, 4.5%, 25 years)</span></div>` : ""}
+    <h3 style="margin-top:12px">Request a viewing</h3>
+    <div class="grid g2"><div class="field"><label>Name</label><input id="en"></div><div class="field"><label>Email</label><input id="ee" type="email"></div></div>
+    <div class="field"><label>Message</label><textarea id="em" rows="2">I'm interested in this property. When can I view it?</textarea></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Close</button><button class="btn primary" id="send">Send enquiry</button></div>`, (m) => {
+    $("#send", m).addEventListener("click", () => {
+      const name = $("#en", m).value.trim(), email = $("#ee", m).value.trim();
+      if (!name || !email) return toast("Please enter your name and email");
+      S().leads.unshift({ id: uid(), listing: l.id, name, email, msg: $("#em", m).value, date: new Date().toISOString().slice(0, 10), status: "New" });
+      save(); closeModal(); toast("Enquiry sent — the agent will contact you shortly");
+    });
+  });
+}
+
+function drawAgent() {
+  const statuses = ["New", "Contacted", "Viewing booked", "Offer made", "Closed"];
+  $("#agent").innerHTML = `<div class="spread" style="margin-bottom:16px"><h1>Agent dashboard</h1><button class="btn" id="back">← Back to portal</button></div>
+    <div class="grid g4"><div class="card kpi"><div class="label">Active listings</div><div class="value">${LISTINGS.length}</div></div><div class="card kpi"><div class="label">New enquiries</div><div class="value">${S().leads.filter((x) => x.status === "New").length}</div></div><div class="card kpi"><div class="label">Viewings this week</div><div class="value">7</div></div><div class="card kpi"><div class="label">Listing views (30d)</div><div class="value">${num(18420)}</div></div></div>
+    <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Views per listing</h3><div id="v1"></div></div><div class="card"><h3>Listings by type</h3><div id="v2"></div></div></div>
+    <div class="card" style="margin-top:16px"><h3>Enquiries</h3><div id="lt"></div></div>`;
+  barChart($("#v1"), { labels: LISTINGS.map((l) => l.icon), values: [2840, 1960, 4120, 3310, 2250, 1180, 1540, 1220], color: "#059669", format: num });
+  const types = [...new Set(LISTINGS.map((l) => l.type))];
+  donut($("#v2"), { parts: types.map((t, i) => ({ label: t, value: LISTINGS.filter((l) => l.type === t).length, color: ["#059669", "#0891b2", "#7c3aed", "#d97706"][i] })) });
+  table($("#lt"), { rows: () => S().leads, cols: [
+    { key: "date", label: "Date", render: (r) => date(r.date) }, { key: "name", label: "Client", render: (r) => `<b>${esc(r.name)}</b><div class="muted small">${esc(r.email)}</div>` },
+    { key: "listing", label: "Property", render: (r) => `${L(r.listing).icon} ${esc(L(r.listing).title)}` }, { key: "msg", label: "Message" },
+    { key: "status", label: "Status", render: (r) => `<select data-st="${r.id}" style="width:auto">${statuses.map((s) => `<option ${s === r.status ? "selected" : ""}>${s}</option>`).join("")}</select>` }] });
+  $$("[data-st]").forEach((s) => s.addEventListener("change", () => { S().leads.find((x) => x.id === s.dataset.st).status = s.value; save(); toast("Enquiry status updated"); }));
+  $("#back").addEventListener("click", () => { $("#agent").classList.add("hidden"); $("#portal").classList.remove("hidden"); });
+}
+
+document.addEventListener("click", (e) => {
+  const f = e.target.closest("[data-fav]");
+  if (f) { const id = f.dataset.fav; S().favs = S().favs.includes(id) ? S().favs.filter((x) => x !== id) : [...S().favs, id]; save(); draw(); toast(S().favs.includes(id) ? "Saved to favourites" : "Removed from favourites"); }
+});
+["q", "type", "deal", "beds", "sort"].forEach((id) => $("#" + id).addEventListener("input", draw));
+$("#clear").addEventListener("click", () => { ["q", "type", "deal"].forEach((id) => ($("#" + id).value = "")); $("#beds").value = "0"; draw(); });
+$("#favBtn").addEventListener("click", () => {
+  const favs = S().favs.map(L);
+  modal(`<h2>Saved properties</h2>${favs.length ? favs.map((l) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${l.icon} ${esc(l.title)}</span><b>${money(l.price)}</b></div>`).join("") : `<p class="muted">Tap the heart on any listing to save it.</p>`}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Close</button></div>`);
+});
+$("#agentBtn").addEventListener("click", () => { $("#portal").classList.add("hidden"); $("#agent").classList.remove("hidden"); drawAgent(); });
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudDesk SaaS Admin — Callora Demo</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .plan{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff}
+  .plan.pop{border:2px solid var(--brand);position:relative}
+  .plan.pop::before{content:"Most popular";position:absolute;top:-11px;left:16px;background:var(--brand);color:#fff;font-size:11px;padding:2px 8px;border-radius:99px}
+  .plan .price{font-size:28px;font-weight:800}
+  .plan ul{padding-left:18px;color:#334155}
+  .switch{position:relative;width:38px;height:22px;display:inline-block}
+  .switch input{opacity:0;width:0;height:0}
+  .switch span{position:absolute;inset:0;background:#cbd5e1;border-radius:99px;cursor:pointer;transition:.2s}
+  .switch span::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .switch input:checked+span{background:var(--brand)}
+  .switch input:checked+span::before{transform:translateX(16px)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="mark">☁️</span> CloudDesk Admin</div>
+    <button class="nav-item" data-view="overview">📊 Overview</button>
+    <button class="nav-item" data-view="tenants">🏢 Tenants</button>
+    <button class="nav-item" data-view="billing">💳 Plans & billing</button>
+    <button class="nav-item" data-view="flags">🚩 Feature flags</button>
+    <button class="nav-item" data-view="audit">🔍 Audit log</button>
+    <div class="foot">Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="title">Overview</h1><div class="muted small">Multi-tenant SaaS operator console</div></div>
+      <div class="row"><span class="demo-banner">Interactive demo · sample data</span><button class="btn" id="reset">Reset data</button><button class="btn primary" id="newTenant">+ New tenant</button></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<script src="../assets/ui.js"></script>
+<script>
+const { $, $$, esc, money, num, date, avatar, toast, modal, closeModal, router, table, barChart, lineChart, donut, store, uid } = UI;
+
+const PLANS = [
+  { name: "Starter", price: 29, seats: 5, storage: "10 GB", features: ["Core modules", "Email support", "Daily backups"] },
+  { name: "Growth", price: 99, seats: 25, storage: "100 GB", features: ["Everything in Starter", "API access", "SSO (Google, Microsoft)", "Priority support"] },
+  { name: "Enterprise", price: 399, seats: 250, storage: "1 TB", features: ["Everything in Growth", "Dedicated database", "Custom domain & branding", "99.9% SLA", "Audit log export"] }
+];
+const plan = (n) => PLANS.find((p) => p.name === n);
+const seed = {
+  tenants: [
+    { id: "t1", name: "Acme Logistics", domain: "acme.clouddesk.app", plan: "Enterprise", seats: 142, status: "Active", region: "EU-Frankfurt", since: "2025-03-11", usage: 71 },
+    { id: "t2", name: "BrightPath Academy", domain: "brightpath.clouddesk.app", plan: "Growth", seats: 22, status: "Active", region: "EU-Frankfurt", since: "2025-08-02", usage: 64 },
+    { id: "t3", name: "Helios Dental Group", domain: "helios.clouddesk.app", plan: "Growth", seats: 18, status: "Active", region: "EU-Paris", since: "2025-11-19", usage: 42 },
+    { id: "t4", name: "Kite Studio", domain: "kite.clouddesk.app", plan: "Starter", seats: 4, status: "Trial", region: "EU-Frankfurt", since: "2026-11-28", usage: 18 },
+    { id: "t5", name: "Northern Retail AB", domain: "northern.clouddesk.app", plan: "Enterprise", seats: 210, status: "Active", region: "EU-Stockholm", since: "2024-12-01", usage: 88 },
+    { id: "t6", name: "Quill Legal", domain: "quill.clouddesk.app", plan: "Starter", seats: 5, status: "Past due", region: "EU-Paris", since: "2026-02-14", usage: 35 },
+    { id: "t7", name: "Vega Robotics", domain: "vega.clouddesk.app", plan: "Growth", seats: 25, status: "Active", region: "US-East", since: "2026-05-07", usage: 93 },
+    { id: "t8", name: "Lumen Events", domain: "lumen.clouddesk.app", plan: "Starter", seats: 3, status: "Suspended", region: "EU-Frankfurt", since: "2025-06-23", usage: 0 }
+  ],
+  flags: [
+    { key: "ai_assistant", label: "AI assistant (beta)", desc: "In-app AI help for end users", on: true, rollout: 25 },
+    { key: "new_dashboard", label: "New analytics dashboard", desc: "Redesigned reporting module", on: true, rollout: 100 },
+    { key: "dark_mode", label: "Dark mode", desc: "Theme toggle in user settings", on: false, rollout: 0 },
+    { key: "bulk_import", label: "Bulk CSV import v2", desc: "Faster importer with validation preview", on: true, rollout: 50 }
+  ],
+  audit: [
+    { at: "2026-12-08 14:12", actor: "admin@clouddesk.app", action: "Upgraded Vega Robotics to Growth", ip: "10.0.4.12" },
+    { at: "2026-12-08 11:47", actor: "ops@clouddesk.app", action: "Enabled flag bulk_import at 50%", ip: "10.0.4.31" },
+    { at: "2026-12-07 18:05", actor: "billing-bot", action: "Invoice INV-2291 failed for Quill Legal", ip: "system" },
+    { at: "2026-12-07 09:20", actor: "admin@clouddesk.app", action: "Suspended Lumen Events (non-payment)", ip: "10.0.4.12" }
+  ]
+};
+const db = store("callora-saas", seed);
+const S = () => db.get();
+const save = () => db.set(S());
+const log = (action) => { S().audit.unshift({ at: new Date().toISOString().slice(0, 16).replace("T", " "), actor: "admin@clouddesk.app", action, ip: "10.0.4.12" }); save(); };
+const stBadge = (s) => `<span class="badge ${s === "Active" ? "ok" : s === "Trial" ? "info" : s === "Past due" ? "warn" : "bad"}">${s}</span>`;
+const mrr = () => S().tenants.filter((t) => ["Active", "Past due"].includes(t.status)).reduce((a, t) => a + plan(t.plan).price, 0);
+
+const views = {
+  overview(root) {
+    $("#title").textContent = "Overview";
+    const T = S().tenants;
+    root.innerHTML = `<div class="grid g4">
+      <div class="card kpi"><div class="label">MRR</div><div class="value">${money(mrr() * 38)}</div><div class="delta up">▲ 6.2% MoM</div></div>
+      <div class="card kpi"><div class="label">Active tenants</div><div class="value">${T.filter((t) => t.status === "Active").length * 41}</div><div class="delta up">▲ 23 this month</div></div>
+      <div class="card kpi"><div class="label">Churn (30d)</div><div class="value">1.8%</div><div class="delta up">▼ 0.4 pts</div></div>
+      <div class="card kpi"><div class="label">API uptime</div><div class="value">99.97%</div><div class="delta muted">p95 latency 182 ms</div></div></div>
+      <div class="grid g2" style="margin-top:16px"><div class="card"><h3>MRR growth (EUR)</h3><div id="o1"></div></div><div class="card"><h3>Tenants by plan</h3><div id="o2"></div></div></div>
+      <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Needs attention</h3>${T.filter((t) => t.status !== "Active" || t.usage > 85).map((t) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(t.name)}</b><div class="muted small">${t.usage > 85 ? `Using ${t.usage}% of plan limits — upsell opportunity` : t.status === "Past due" ? "Payment failed — dunning email sent" : t.status === "Trial" ? "Trial ends in 6 days" : "Account suspended"}</div></span>${t.usage > 85 && t.status === "Active" ? `<span class="badge brand">Upsell</span>` : stBadge(t.status)}</div>`).join("")}</div>
+      <div class="card"><h3>Signups per week</h3><div id="o3"></div></div></div>`;
+    lineChart($("#o1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], series: [{ name: "MRR", color: "#4f46e5", values: [31200, 33900, 36100, 39400, 42800, 45400] }], format: (v) => "€" + Math.round(v / 1000) + "k" });
+    donut($("#o2"), { parts: PLANS.map((p, i) => ({ label: p.name, value: T.filter((t) => t.plan === p.name).length * 41, color: ["#0891b2", "#4f46e5", "#7c3aed"][i] })) });
+    barChart($("#o3"), { labels: ["W45", "W46", "W47", "W48", "W49", "W50"], values: [38, 44, 51, 47, 63, 29], color: "#059669" });
+  },
+
+  tenants(root) {
+    $("#title").textContent = "Tenants";
+    root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:12px"><input class="search" id="q" placeholder="Search tenants or domains…"><select id="fs" style="max-width:160px"><option value="">All statuses</option><option>Active</option><option>Trial</option><option>Past due</option><option>Suspended</option></select></div><div id="tt"></div></div>`;
+    const t = table($("#tt"), { rows: () => S().tenants.filter((x) => !$("#fs").value || x.status === $("#fs").value), searchKeys: ["name", "domain"], searchInput: $("#q"), cols: [
+      { key: "name", label: "Tenant", render: (r) => `<div class="row">${avatar(r.name)}<div><a href="#" data-open="${r.id}"><b>${esc(r.name)}</b></a><div class="muted small">${esc(r.domain)}</div></div></div>` },
+      { key: "plan", label: "Plan", render: (r) => `<span class="badge brand">${r.plan}</span>` },
+      { key: "seats", label: "Seats", render: (r) => `${r.seats} / ${plan(r.plan).seats}` },
+      { key: "usage", label: "Usage", render: (r) => `<div style="min-width:110px"><div class="progress"><span style="width:${r.usage}%;${r.usage > 85 ? "background:var(--warn)" : ""}"></span></div><div class="small muted">${r.usage}%</div></div>` },
+      { key: "region", label: "Region" }, { key: "status", label: "Status", render: (r) => stBadge(r.status) }, { key: "since", label: "Customer since", render: (r) => date(r.since) }] });
+    $("#fs").addEventListener("change", t.redraw);
+    root.addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openTenant(a.dataset.open, t.redraw); } });
+  },
+
+  billing(root) {
+    $("#title").textContent = "Plans & billing";
+    const inv = [["INV-2294", "Northern Retail AB", 399, "Paid", "2026-12-01"], ["INV-2293", "Acme Logistics", 399, "Paid", "2026-12-01"], ["INV-2292", "Vega Robotics", 99, "Paid", "2026-12-01"], ["INV-2291", "Quill Legal", 29, "Failed", "2026-12-01"], ["INV-2290", "Helios Dental Group", 99, "Paid", "2026-12-01"]].map(([id, t, a, s, d]) => ({ id, t, a, s, d }));
+    root.innerHTML = `<div class="grid g3">${PLANS.map((p) => `<div class="plan ${p.name === "Growth" ? "pop" : ""}"><h3>${p.name}</h3><div class="price">${money(p.price)}<span class="small muted" style="font-weight:400"> / month</span></div><div class="muted small">Up to ${p.seats} seats · ${p.storage} storage</div><ul>${p.features.map((f) => `<li>${f}</li>`).join("")}</ul><div class="small muted">${S().tenants.filter((t) => t.plan === p.name).length} tenants in this demo</div></div>`).join("")}</div>
+      <div class="card" style="margin-top:16px"><h3>Recent invoices</h3><div id="it"></div></div>`;
+    table($("#it"), { rows: () => inv, cols: [{ key: "id", label: "Invoice", render: (r) => `<b>${r.id}</b>` }, { key: "t", label: "Tenant" }, { key: "d", label: "Date", render: (r) => date(r.d) }, { key: "a", label: "Amount", render: (r) => money(r.a) }, { key: "s", label: "Status", render: (r) => `<span class="badge ${r.s === "Paid" ? "ok" : "bad"}">${r.s}</span>` }, { key: "id", label: "", render: (r) => r.s === "Failed" ? `<button class="btn sm" onclick="UI.toast('Payment retry scheduled · customer emailed')">Retry</button>` : `<button class="btn sm" onclick="UI.toast('PDF invoice downloaded')">PDF</button>` }] });
+  },
+
+  flags(root) {
+    $("#title").textContent = "Feature flags";
+    const draw = () => {
+      root.innerHTML = `<div class="card"><p class="muted">Roll out features gradually across tenants without redeploying.</p>${S().flags.map((f, i) => `<div class="spread" style="padding:14px 0;border-bottom:1px solid var(--line)"><div><b>${esc(f.label)}</b> <code class="small muted">${f.key}</code><div class="muted small">${esc(f.desc)}</div></div>
+        <div class="row"><span class="small muted">Rollout</span><input type="range" min="0" max="100" step="5" value="${f.rollout}" data-r="${i}" style="width:140px" ${f.on ? "" : "disabled"}><b class="small" style="width:38px">${f.rollout}%</b><label class="switch"><input type="checkbox" data-f="${i}" ${f.on ? "checked" : ""}><span></span></label></div></div>`).join("")}</div>`;
+      $$("[data-f]", root).forEach((c) => c.addEventListener("change", () => { const f = S().flags[c.dataset.f]; f.on = c.checked; if (f.on && !f.rollout) f.rollout = 10; log(`${f.on ? "Enabled" : "Disabled"} flag ${f.key}`); draw(); toast(`${f.label} ${f.on ? "enabled" : "disabled"}`); }));
+      $$("[data-r]", root).forEach((r) => r.addEventListener("change", () => { const f = S().flags[r.dataset.r]; f.rollout = +r.value; log(`Set ${f.key} rollout to ${f.rollout}%`); draw(); }));
+    };
+    draw();
+  },
+
+  audit(root) {
+    $("#title").textContent = "Audit log";
+    root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:12px"><input class="search" id="q" placeholder="Filter by actor or action…"><button class="btn sm" onclick="UI.toast('Audit log exported (CSV)')">Export</button></div><div id="at"></div></div>`;
+    table($("#at"), { rows: () => S().audit, searchKeys: ["actor", "action"], searchInput: $("#q"), cols: [{ key: "at", label: "Time (UTC)" }, { key: "actor", label: "Actor" }, { key: "action", label: "Action" }, { key: "ip", label: "IP" }] });
+  }
+};
+
+function openTenant(id, after) {
+  const t = S().tenants.find((x) => x.id === id);
+  modal(`<div class="row">${avatar(t.name)}<div><h2 style="margin:0">${esc(t.name)}</h2><div class="muted small">${esc(t.domain)} · ${t.region}</div></div></div>
+    <div class="grid g2" style="margin:14px 0"><div class="field"><label>Plan</label><select id="tp">${PLANS.map((p) => `<option ${p.name === t.plan ? "selected" : ""}>${p.name}</option>`).join("")}</select></div><div class="field"><label>Status</label><select id="ts">${["Active", "Trial", "Past due", "Suspended"].map((s) => `<option ${s === t.status ? "selected" : ""}>${s}</option>`).join("")}</select></div></div>
+    <div class="row"><button class="btn sm" id="imp">Impersonate admin</button><button class="btn sm" onclick="UI.toast('Password reset email sent to tenant owner')">Reset owner password</button><button class="btn sm" onclick="UI.toast('Backup snapshot started')">Backup now</button></div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Close</button><button class="btn primary" id="sv">Save changes</button></div>`, (m) => {
+    $("#imp", m).addEventListener("click", () => { log(`Impersonated admin of ${t.name}`); toast("Impersonation session logged in audit trail"); });
+    $("#sv", m).addEventListener("click", () => {
+      const np = $("#tp", m).value, ns = $("#ts", m).value;
+      if (np !== t.plan) log(`Changed ${t.name} plan ${t.plan} → ${np}`);
+      if (ns !== t.status) log(`Changed ${t.name} status ${t.status} → ${ns}`);
+      t.plan = np; t.status = ns; save(); closeModal(); after && after(); toast("Tenant updated");
+    });
+  });
+}
+
+function newTenant() {
+  modal(`<h2>Provision new tenant</h2><div class="field"><label>Organisation name</label><input id="nn"></div><div class="field"><label>Subdomain</label><div class="row" style="flex-wrap:nowrap"><input id="nd" placeholder="company"><span class="muted">.clouddesk.app</span></div></div>
+    <div class="grid g2"><div class="field"><label>Plan</label><select id="np">${PLANS.map((p) => `<option>${p.name}</option>`).join("")}</select></div><div class="field"><label>Data region</label><select id="nr"><option>EU-Frankfurt</option><option>EU-Paris</option><option>EU-Stockholm</option><option>US-East</option></select></div></div>
+    <div class="field"><label>Owner email</label><input id="ne" type="email"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="ns">Provision</button></div>`, (m) => {
+    $("#ns", m).addEventListener("click", () => {
+      const name = $("#nn", m).value.trim(); const sub = ($("#nd", m).value.trim() || name).toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!name) return toast("Organisation name is required");
+      S().tenants.unshift({ id: uid(), name, domain: `${sub}.clouddesk.app`, plan: $("#np", m).value, seats: 1, status: "Trial", region: $("#nr", m).value, since: new Date().toISOString().slice(0, 10), usage: 1 });
+      log(`Provisioned tenant ${name}`); closeModal(); toast("Tenant provisioned · welcome email sent"); go("tenants");
+    });
+  });
+}
+
+const go = router(views, "overview");
+$("#newTenant").addEventListener("click", newTenant);
+$("#reset").addEventListener("click", () => { db.reset(); go("overview"); toast("Demo data reset"); });
+</script>
+</body>
+</html>

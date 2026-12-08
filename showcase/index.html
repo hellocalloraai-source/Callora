@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Callora — Live Product Demos</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .hero{background:linear-gradient(130deg,#0f172a,#312e81 55%,#0e7490);color:#fff;padding:64px 24px 80px}
+  .hero .in,.wrap{max-width:1140px;margin:0 auto}
+  .hero h1{font-size:38px;max-width:700px;letter-spacing:-.02em}
+  .hero p{max-width:640px;opacity:.85;font-size:16px}
+  .wrap{padding:0 24px 60px;margin-top:-44px}
+  .demo{display:flex;flex-direction:column;gap:10px;transition:.15s}
+  .demo:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(15,23,42,.12)}
+  .demo .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px}
+  .demo ul{margin:0;padding-left:18px;color:#334155;font-size:13px}
+  .stack-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .foot{max-width:1140px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<section class="hero"><div class="in">
+  <div class="row"><span class="logo" style="padding:0"><span class="mark">◆</span> Callora</span></div>
+  <h1 style="margin-top:28px">Live product demos</h1>
+  <p>Seven interactive demos of the kinds of systems our engineers build: CRM, LMS, e-commerce, booking, multi-tenant SaaS, property portals and ERP. Click around: add leads, enrol in a course, check out a cart, approve leave.</p>
+  <p class="small" style="opacity:.7">These are front-end showcase builds with sample data, made to demonstrate UX and functionality. Production projects add the back end, database, authentication and integrations listed on each card.</p>
+</div></section>
+
+<div class="wrap"><div class="grid g3" id="demos"></div></div>
+<div class="foot">© 2026 Callora · AI-first SaaS development · <a href="https://callora.in">callora.in</a></div>
+
+<script>
+const DEMOS = [
+  { path: "crm/", icon: "🧭", bg: "#eef2ff", name: "SalesPilot CRM", type: "CRM",
+    feats: ["Drag-and-drop deal pipeline", "Contacts with search, filters, sorting", "Tasks, activity feed, CSV export", "Sales dashboards & leaderboard"],
+    stack: ["ASP.NET Core", "React", "SQL Server", "Azure"] },
+  { path: "lms/", icon: "🎓", bg: "#fdf2f8", name: "LearnSphere LMS", type: "LMS · SaaS",
+    feats: ["Course catalog with paid enrolment", "Lesson player with progress tracking", "Auto-graded quizzes & certificates", "Admin analytics & course builder"],
+    stack: ["Java Spring Boot", "Angular", "PostgreSQL", "AWS"] },
+  { path: "shop/", icon: "🛒", bg: "#ecfeff", name: "Nordic Home Store", type: "E-commerce",
+    feats: ["Filters, sorting, product details", "Cart drawer with VAT & free-shipping logic", "3-step checkout", "Store admin: orders, revenue, low stock"],
+    stack: ["Next.js", "Node.js", "PostgreSQL", "Stripe"] },
+  { path: "booking/", icon: "📅", bg: "#f0fdf4", name: "BookEase Portal", type: "Booking / customer portal",
+    feats: ["Service, specialist, date & slot picker", "Live availability, no double-booking", "Manage & cancel bookings, .ics export", "Staff day schedule & business settings"],
+    stack: [".NET", "React", "SQL Server", "Twilio"] },
+  { path: "saas-admin/", icon: "☁️", bg: "#f5f3ff", name: "CloudDesk Admin", type: "Multi-tenant SaaS",
+    feats: ["Tenant management & provisioning", "Plans, MRR and invoices", "Feature flags with % rollout", "Full audit log"],
+    stack: ["Node.js / NestJS", "React", "PostgreSQL", "Kubernetes"] },
+  { path: "realestate/", icon: "🏡", bg: "#ecfdf5", name: "HomeQuest", type: "Property portal",
+    feats: ["Search & filters with map pins", "Listing details & mortgage estimate", "Saved favourites & viewing requests", "Agent dashboard for enquiries"],
+    stack: ["Laravel", "Vue / React", "MySQL", "Maps API"] },
+  { path: "erp/", icon: "⚙️", bg: "#fffbeb", name: "OpsCore ERP", type: "HR & inventory ERP",
+    feats: ["Employee directory & onboarding", "Leave requests with approvals", "Stock levels & reorder alerts", "Purchase-order approval workflow"],
+    stack: ["Java Spring Boot", "Angular", "Oracle / PostgreSQL"] }
+];
+document.getElementById("demos").innerHTML = DEMOS.map((d) => `
+  <a class="card demo" href="${d.path}" style="color:inherit">
+    <div class="spread"><div class="ic" style="background:${d.bg}">${d.icon}</div><span class="badge brand">${d.type}</span></div>
+    <h2 style="margin:4px 0 0">${d.name}</h2>
+    <ul>${d.feats.map((f) => `<li>${f}</li>`).join("")}</ul>
+    <div class="small muted" style="margin-top:4px">Typical production stack</div>
+    <div class="stack-tags">${d.stack.map((s) => `<span class="badge">${s}</span>`).join("")}</div>
+    <div style="margin-top:auto;font-weight:600;color:var(--brand)">Open live demo →</div>
+  </a>`).join("");
+</script>
+</body>
+</html>

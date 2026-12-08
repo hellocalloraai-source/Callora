@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnSphere LMS — Callora Demo</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .course{overflow:hidden;padding:0}
+  .course .cover{height:110px;display:grid;place-items:center;font-size:40px;color:#fff}
+  .course .body{padding:14px 16px}
+  .player{display:grid;grid-template-columns:1fr 300px;gap:16px}
+  .video{aspect-ratio:16/9;background:#0f172a;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:15px;text-align:center;padding:20px}
+  .lesson{display:flex;gap:10px;align-items:center;padding:10px;border-radius:8px;cursor:pointer}
+  .lesson:hover{background:#f1f5f9}
+  .lesson.on{background:var(--brand-soft)}
+  .opt{display:block;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-weight:400}
+  .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .cert{border:6px double #c7d2fe;border-radius:14px;padding:36px;text-align:center;background:linear-gradient(#fff,#f8faff)}
+  @media(max-width:900px){.player{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="mark">🎓</span> LearnSphere</div>
+    <div class="small" style="padding:0 10px 6px;color:#64748b">STUDENT</div>
+    <button class="nav-item" data-view="catalog">📚 Course catalog</button>
+    <button class="nav-item" data-view="learning">▶️ My learning</button>
+    <button class="nav-item" data-view="certificates">🏅 Certificates</button>
+    <div class="small" style="padding:12px 10px 6px;color:#64748b">ADMIN</div>
+    <button class="nav-item" data-view="admin">🛠️ Admin dashboard</button>
+    <button class="nav-item" data-view="builder">✏️ Course builder</button>
+    <div class="foot">Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="title">Course catalog</h1><div class="muted small" id="sub">Multi-tenant e-learning platform · tenant: BrightPath Academy</div></div>
+      <div class="row"><span class="demo-banner">Interactive demo · sample data</span><button class="btn" id="reset">Reset data</button></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<script src="../assets/ui.js"></script>
+<script>
+const { $, $$, esc, money, num, date, avatar, toast, modal, closeModal, router, table, barChart, lineChart, donut, store, uid } = UI;
+
+const mkLessons = (titles) => titles.map((t, i) => ({ id: uid(), title: t, mins: 6 + ((i * 7) % 12), done: false }));
+const seed = {
+  courses: [
+    { id: "c1", title: "Web Development Fundamentals", cat: "Development", level: "Beginner", price: 49, rating: 4.8, students: 1240, color: "#4f46e5", icon: "💻", teacher: "Martin Ivanov",
+      lessons: mkLessons(["Welcome & course overview", "How the web works", "HTML structure", "Styling with CSS", "JavaScript basics", "Building your first page"]),
+      quiz: [
+        { q: "Which language structures the content of a web page?", a: ["CSS", "HTML", "SQL", "Python"], c: 1 },
+        { q: "What does CSS control?", a: ["Database queries", "Server routing", "Presentation and layout", "Version control"], c: 2 },
+        { q: "Which keyword declares a block-scoped variable in JavaScript?", a: ["var", "let", "def", "dim"], c: 1 }
+      ] },
+    { id: "c2", title: "Digital Marketing Essentials", cat: "Marketing", level: "Beginner", price: 39, rating: 4.6, students: 860, color: "#db2777", icon: "📣", teacher: "Elena Georgieva",
+      lessons: mkLessons(["Marketing funnel basics", "SEO foundations", "Social media strategy", "Email campaigns", "Measuring ROI"]),
+      quiz: [{ q: "What does SEO stand for?", a: ["Search Engine Optimisation", "Social Engagement Online", "Sales Email Outreach", "Site Error Overview"], c: 0 }] },
+    { id: "c3", title: "Project Management with Agile", cat: "Business", level: "Intermediate", price: 59, rating: 4.7, students: 540, color: "#059669", icon: "🗂️", teacher: "Daniel Weber",
+      lessons: mkLessons(["Agile vs waterfall", "Scrum roles", "Sprint planning", "Retrospectives"]),
+      quiz: [{ q: "How long is a typical Scrum sprint?", a: ["1 day", "1–4 weeks", "6 months", "1 year"], c: 1 }] },
+    { id: "c4", title: "Data Analysis with Excel & Power BI", cat: "Data", level: "Intermediate", price: 69, rating: 4.9, students: 1580, color: "#d97706", icon: "📊", teacher: "Priya Sharma",
+      lessons: mkLessons(["Cleaning data", "Pivot tables", "Power BI basics", "Dashboards that tell a story"]),
+      quiz: [{ q: "Which Excel feature summarises large tables quickly?", a: ["Macros", "Pivot tables", "Mail merge", "Track changes"], c: 1 }] },
+    { id: "c5", title: "Business English for Professionals", cat: "Languages", level: "All levels", price: 29, rating: 4.5, students: 2100, color: "#0891b2", icon: "🗣️", teacher: "Sarah Collins",
+      lessons: mkLessons(["Writing clear emails", "Meetings and calls", "Presentations", "Negotiation phrases"]),
+      quiz: [{ q: "Which closing is most appropriate for a formal email?", a: ["Cheers mate", "Kind regards", "XOXO", "Later"], c: 1 }] },
+    { id: "c6", title: "Cybersecurity Awareness", cat: "Compliance", level: "Beginner", price: 0, rating: 4.7, students: 3200, color: "#7c3aed", icon: "🔐", teacher: "Lukas Novak",
+      lessons: mkLessons(["Phishing red flags", "Strong passwords & MFA", "Safe remote work", "Reporting incidents"]),
+      quiz: [{ q: "What is the best protection against stolen passwords?", a: ["Longer screen timeout", "Multi-factor authentication", "Incognito mode", "Clearing cookies"], c: 1 }] }
+  ],
+  enrolled: ["c1", "c6"],
+  certs: [{ course: "Cybersecurity Awareness", date: "2026-11-18", id: "LS-2026-0471" }]
+};
+seed.courses[5].lessons.forEach((l) => (l.done = true));
+seed.courses[0].lessons.slice(0, 2).forEach((l) => (l.done = true));
+
+const db = store("callora-lms", seed);
+const S = () => db.get();
+const save = () => db.set(S());
+const course = (id) => S().courses.find((c) => c.id === id);
+const pct = (c) => Math.round((c.lessons.filter((l) => l.done).length / c.lessons.length) * 100);
+
+const views = {
+  catalog(root) {
+    $("#title").textContent = "Course catalog";
+    const cats = [...new Set(S().courses.map((c) => c.cat))];
+    root.innerHTML = `<div class="row" style="margin-bottom:14px"><input class="search" id="q" placeholder="Search courses…"><select id="cat" style="max-width:180px"><option value="">All categories</option>${cats.map((c) => `<option>${c}</option>`).join("")}</select></div><div class="grid g3" id="list"></div>`;
+    const draw = () => {
+      const q = $("#q").value.toLowerCase(), cat = $("#cat").value;
+      const list = S().courses.filter((c) => (!cat || c.cat === cat) && c.title.toLowerCase().includes(q));
+      $("#list").innerHTML = list.map((c) => `<div class="card course"><div class="cover" style="background:linear-gradient(135deg,${c.color},#0f172a)">${c.icon}</div><div class="body">
+        <div class="row small"><span class="badge brand">${c.cat}</span><span class="badge">${c.level}</span></div>
+        <h3 style="margin-top:8px">${esc(c.title)}</h3><div class="muted small">${esc(c.teacher)} · ${c.lessons.length} lessons · ★ ${c.rating} (${num(c.students)})</div>
+        <div class="spread" style="margin-top:12px"><b>${c.price ? money(c.price) : "Free"}</b>${S().enrolled.includes(c.id) ? `<button class="btn sm" data-learn="${c.id}">Continue</button>` : `<button class="btn primary sm" data-enrol="${c.id}">Enrol</button>`}</div></div></div>`).join("") || `<div class="empty">No courses match.</div>`;
+    };
+    $("#q").addEventListener("input", draw); $("#cat").addEventListener("change", draw); draw();
+    root.addEventListener("click", (e) => {
+      const en = e.target.closest("[data-enrol]"), le = e.target.closest("[data-learn]");
+      if (en) {
+        const c = course(en.dataset.enrol);
+        modal(`<h2>Enrol in ${esc(c.title)}</h2><p class="muted">${c.lessons.length} lessons · certificate on completion</p>
+          ${c.price ? `<div class="field"><label>Card number</label><input placeholder="4242 4242 4242 4242 (test)"></div><div class="grid g2"><div class="field"><label>Expiry</label><input placeholder="12/28"></div><div class="field"><label>CVC</label><input placeholder="123"></div></div><p class="small muted">Demo checkout — no payment is processed. Production builds integrate Stripe, PayPal or local gateways.</p>` : `<p>This course is free.</p>`}
+          <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="pay">${c.price ? "Pay " + money(c.price) : "Enrol free"}</button></div>`, (m) => {
+          $("#pay", m).addEventListener("click", () => { S().enrolled.push(c.id); save(); closeModal(); toast("Enrolled! Enjoy the course."); openPlayer(c.id); });
+        });
+      }
+      if (le) openPlayer(le.dataset.learn);
+    });
+  },
+
+  learning(root) {
+    $("#title").textContent = "My learning";
+    const mine = S().enrolled.map(course);
+    root.innerHTML = mine.length ? `<div class="grid g2">${mine.map((c) => `<div class="card"><div class="spread"><div class="row"><span style="font-size:28px">${c.icon}</span><div><h3 style="margin:0">${esc(c.title)}</h3><div class="muted small">${esc(c.teacher)}</div></div></div><button class="btn primary sm" data-learn="${c.id}">${pct(c) === 100 ? "Review" : pct(c) ? "Continue" : "Start"}</button></div>
+      <div class="spread small" style="margin:12px 0 4px"><span>${c.lessons.filter((l) => l.done).length}/${c.lessons.length} lessons</span><b>${pct(c)}%</b></div><div class="progress"><span style="width:${pct(c)}%"></span></div></div>`).join("")}</div>` : `<div class="card empty">You're not enrolled in any courses yet.</div>`;
+    root.addEventListener("click", (e) => { const b = e.target.closest("[data-learn]"); if (b) openPlayer(b.dataset.learn); });
+  },
+
+  certificates(root) {
+    $("#title").textContent = "Certificates";
+    root.innerHTML = S().certs.length ? `<div class="grid g2">${S().certs.map((c) => `<div class="cert"><div class="small muted" style="letter-spacing:.2em">CERTIFICATE OF COMPLETION</div><h2 style="margin:14px 0 6px">Alex Morgan</h2><div class="muted">has successfully completed</div><h3 style="margin:8px 0">${esc(c.course)}</h3><div class="small muted">Issued ${date(c.date)} · ID ${c.id}</div><div style="margin-top:16px"><button class="btn sm" onclick="window.print()">Download PDF</button></div></div>`).join("")}</div>` : `<div class="card empty">Complete a course and pass its quiz to earn a certificate.</div>`;
+  },
+
+  admin(root) {
+    $("#title").textContent = "Admin dashboard";
+    const C = S().courses;
+    root.innerHTML = `<div class="grid g4">
+        <div class="card kpi"><div class="label">Active learners</div><div class="value">${num(4820)}</div><div class="delta up">▲ 14% this month</div></div>
+        <div class="card kpi"><div class="label">Revenue (MTD)</div><div class="value">${money(18640)}</div><div class="delta up">▲ 9%</div></div>
+        <div class="card kpi"><div class="label">Completion rate</div><div class="value">68%</div><div class="delta up">▲ 3 pts</div></div>
+        <div class="card kpi"><div class="label">Published courses</div><div class="value">${C.length}</div><div class="delta muted">2 drafts</div></div></div>
+      <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Enrolments per month</h3><div id="a1"></div></div><div class="card"><h3>Learners by category</h3><div id="a2"></div></div></div>
+      <div class="card" style="margin-top:16px"><h3>Courses</h3><div id="a3"></div></div>`;
+    lineChart($("#a1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], series: [{ name: "Enrolments", color: "#4f46e5", values: [620, 710, 980, 1120, 1340, 870] }, { name: "Completions", color: "#059669", values: [310, 400, 560, 690, 850, 520] }] });
+    const cats = [...new Set(C.map((c) => c.cat))];
+    const pal = ["#4f46e5", "#db2777", "#059669", "#d97706", "#0891b2", "#7c3aed"];
+    donut($("#a2"), { parts: cats.map((cat, i) => ({ label: cat, value: C.filter((c) => c.cat === cat).reduce((a, c) => a + c.students, 0), color: pal[i % pal.length] })) });
+    table($("#a3"), { rows: () => C, cols: [
+      { key: "title", label: "Course", render: (r) => `${r.icon} <b>${esc(r.title)}</b>` }, { key: "teacher", label: "Instructor" },
+      { key: "students", label: "Learners", render: (r) => num(r.students) }, { key: "rating", label: "Rating", render: (r) => "★ " + r.rating },
+      { key: "price", label: "Price", render: (r) => (r.price ? money(r.price) : "Free") }, { key: "id", label: "Status", render: () => `<span class="badge ok">Published</span>` }] });
+  },
+
+  builder(root) {
+    $("#title").textContent = "Course builder";
+    let lessons = ["Introduction", "Core concepts"];
+    const draw = () => {
+      root.innerHTML = `<div class="grid g2"><div class="card"><h3>Course details</h3>
+        <div class="field"><label>Title</label><input id="bt" placeholder="e.g. Customer Service Excellence"></div>
+        <div class="grid g2"><div class="field"><label>Category</label><select id="bc"><option>Business</option><option>Development</option><option>Marketing</option><option>Data</option><option>Languages</option><option>Compliance</option></select></div>
+        <div class="field"><label>Price (EUR)</label><input id="bp" type="number" value="39"></div></div>
+        <div class="field"><label>Description</label><textarea rows="3" placeholder="What will learners achieve?"></textarea></div></div>
+        <div class="card"><div class="spread"><h3>Curriculum</h3><button class="btn sm" id="addL">+ Lesson</button></div>
+        ${lessons.map((l, i) => `<div class="row" style="margin:8px 0"><span class="badge">${i + 1}</span><input value="${esc(l)}" data-i="${i}"><button class="btn ghost sm danger" data-del="${i}">✕</button></div>`).join("")}
+        <p class="small muted">Each lesson supports video, PDF, SCORM packages and quizzes in the full product.</p>
+        <div class="row" style="justify-content:flex-end"><button class="btn primary" id="pub">Publish course</button></div></div></div>`;
+      $$("[data-i]", root).forEach((inp) => inp.addEventListener("input", () => (lessons[inp.dataset.i] = inp.value)));
+      $$("[data-del]", root).forEach((b) => b.addEventListener("click", () => { lessons.splice(+b.dataset.del, 1); draw(); }));
+      $("#addL").addEventListener("click", () => { lessons.push("New lesson"); draw(); });
+      $("#pub").addEventListener("click", () => {
+        const t = $("#bt").value.trim();
+        if (!t) return toast("Add a course title first");
+        S().courses.push({ id: uid(), title: t, cat: $("#bc").value, level: "Beginner", price: +$("#bp").value || 0, rating: 5, students: 0, color: "#0f766e", icon: "✨", teacher: "Alex Morgan", lessons: mkLessons(lessons.filter(Boolean)), quiz: [{ q: "Did you enjoy this course?", a: ["Yes", "No"], c: 0 }] });
+        save(); toast("Course published to the catalog"); go("catalog");
+      });
+    };
+    draw();
+  }
+};
+
+function openPlayer(id) {
+  const c = course(id);
+  let cur = c.lessons.find((l) => !l.done) || c.lessons[0];
+  $("#title").textContent = c.title;
+  $$(".nav-item").forEach((b) => b.classList.remove("active"));
+  const root = $("#view");
+  const draw = () => {
+    const allDone = c.lessons.every((l) => l.done);
+    root.innerHTML = `<div class="player"><div>
+      <div class="video"><div><div style="font-size:46px">▶</div><b>${esc(cur.title)}</b><div class="small" style="opacity:.7">${cur.mins} min video lesson</div></div></div>
+      <div class="card" style="margin-top:14px"><div class="spread"><h3 style="margin:0">${esc(cur.title)}</h3><button class="btn ${cur.done ? "" : "primary"}" id="mark">${cur.done ? "✓ Completed" : "Mark as complete"}</button></div>
+      <p class="muted">Lesson notes, downloadable resources and a discussion thread appear here. Learners can ask the instructor questions and get notified of replies.</p></div>
+      ${allDone ? `<div class="card" style="margin-top:14px"><h3>Final quiz</h3><div id="quiz"></div></div>` : ""}</div>
+      <div class="card"><h3>Course content</h3><div class="spread small" style="margin-bottom:6px"><span>${pct(c)}% complete</span></div><div class="progress" style="margin-bottom:10px"><span style="width:${pct(c)}%"></span></div>
+      ${c.lessons.map((l, i) => `<div class="lesson ${l.id === cur.id ? "on" : ""}" data-l="${l.id}"><span>${l.done ? "✅" : "⭕"}</span><div><div>${i + 1}. ${esc(l.title)}</div><div class="muted small">${l.mins} min</div></div></div>`).join("")}
+      ${allDone ? "" : `<p class="small muted" style="margin-top:10px">Complete all lessons to unlock the final quiz and certificate.</p>`}</div></div>`;
+    $("#mark").addEventListener("click", () => {
+      cur.done = !cur.done; save();
+      if (cur.done) { const next = c.lessons.find((l) => !l.done); if (next) cur = next; toast("Lesson completed"); }
+      draw();
+    });
+    $$("[data-l]", root).forEach((el) => el.addEventListener("click", () => { cur = c.lessons.find((l) => l.id === el.dataset.l); draw(); }));
+    if (allDone) quiz(c);
+  };
+  draw();
+}
+
+function quiz(c) {
+  const box = $("#quiz"), answers = {};
+  box.innerHTML = c.quiz.map((q, qi) => `<div style="margin-bottom:14px"><b>${qi + 1}. ${esc(q.q)}</b><div style="margin-top:8px">${q.a.map((a, ai) => `<label class="opt" data-q="${qi}" data-a="${ai}"><input type="radio" name="q${qi}" style="width:auto"> ${esc(a)}</label>`).join("")}</div></div>`).join("") + `<button class="btn primary" id="submitQ">Submit answers</button>`;
+  $$(".opt", box).forEach((o) => o.addEventListener("click", () => (answers[o.dataset.q] = +o.dataset.a)));
+  $("#submitQ").addEventListener("click", () => {
+    let score = 0;
+    c.quiz.forEach((q, qi) => {
+      if (answers[qi] === q.c) score++;
+      $$(`.opt[data-q="${qi}"]`, box).forEach((o) => { const a = +o.dataset.a; if (a === q.c) o.classList.add("right"); else if (a === answers[qi]) o.classList.add("wrong"); });
+    });
+    const pass = score / c.quiz.length >= 0.7;
+    if (pass && !S().certs.some((x) => x.course === c.title)) { S().certs.push({ course: c.title, date: new Date().toISOString().slice(0, 10), id: "LS-2026-" + Math.floor(1000 + Math.random() * 9000) }); save(); }
+    toast(pass ? `Passed ${score}/${c.quiz.length} — certificate issued!` : `Scored ${score}/${c.quiz.length}. Review and try again.`);
+  });
+}
+
+const go = router(views, "catalog");
+$("#reset").addEventListener("click", () => { db.reset(); go("catalog"); toast("Demo data reset"); });
+</script>
+</body>
+</html>
