@@ -1,45 +1,30 @@
-# Callora Showcase: Live Product Demos
+# Callora Showcase
 
-Interactive front-end demos of the kinds of systems Callora builds for clients and agency partners.
-Each demo runs in the browser with realistic sample data and needs no build step or server.
+Seven interactive business-software demos plus the Callora portfolio homepage.
+Live: https://hellocalloraai-source.github.io/Callora/showcase/
 
-> These are **showcase builds**, made to demonstrate UX and functionality. They are not client deliverables.
-> Production projects add the back end, database, authentication, payments and integrations noted below.
-
-| Demo | Type | What you can try | Typical production stack |
+| Demo | Product | Identity | Try this |
 | --- | --- | --- | --- |
-| [SalesPilot CRM](crm/) | CRM | Drag deals across the pipeline, add leads, log notes, tick off tasks, export CSV | ASP.NET Core, React, SQL Server, Azure |
-| [LearnSphere LMS](lms/) | LMS / SaaS | Enrol in a course, complete lessons, pass the quiz, earn a certificate, publish a course | Java Spring Boot, Angular, PostgreSQL, AWS |
-| [Nordic Home Store](shop/) | E-commerce | Filter products, use the cart, go through checkout, manage orders in the admin | Next.js, Node.js, PostgreSQL, Stripe |
-| [BookEase Portal](booking/) | Booking / customer portal | Book a service and time slot, cancel or export to calendar, view the staff schedule | .NET, React, SQL Server, Twilio |
-| [CloudDesk Admin](saas-admin/) | Multi-tenant SaaS | Provision tenants, change plans, roll out feature flags, review the audit log | NestJS, React, PostgreSQL, Kubernetes |
-| [HomeQuest](realestate/) | Property portal | Search with map pins, save favourites, request viewings, manage enquiries | Laravel, React, MySQL, Maps API |
-| [OpsCore ERP](erp/) | HR & inventory ERP | Add employees, approve leave, adjust stock, run the purchase-order workflow | Java Spring Boot, Angular, PostgreSQL |
+| [crm/](crm/) | Meridian CRM | Navy enterprise, IBM Plex, icon rail, slide-over profiles | Drag a deal, log a call, check the forecast |
+| [lms/](lms/) | Lumen learning platform | Warm editorial, Fraunces + Nunito Sans | Enrol, complete lessons, pass the quiz, get a certificate |
+| [shop/](shop/) | Maison Nord store | Luxury retail, Cormorant + Jost | Pick variants, check out, track the order |
+| [booking/](booking/) | Calm appointments | Apple-style light, sage | Book, reschedule, cancel; view the studio schedule |
+| [saas-admin/](saas-admin/) | Stratus console | Apple dark mode, indigo | Switch orgs, change roles, toggle permissions, upgrade |
+| [realestate/](realestate/) | Aurelia Estates | Editorial serif, forest + brass | Map search, gallery, mortgage calculator, viewing request |
+| [erp/](erp/) | Ledger ERP | Dense Numbers-style tables | Raise a PO, approve, receive goods, see stock update |
 
-## Run locally
-
-Open `index.html` in any modern browser, or serve the folder:
-
-```bash
-npx serve .
-# or
-python3 -m http.server 8080
-```
+All brands and data are fictional. Data is stored in the visitor's browser (localStorage) and every demo has a **Reset demo** control.
 
 ## Structure
 
 ```
 showcase/
-├── index.html        # landing page listing all demos
+├── index.html          # portfolio homepage with live product viewer
 ├── assets/
-│   ├── style.css     # shared design system
-│   └── ui.js         # shared helpers: router, tables, modals, SVG charts, storage
-├── crm/  lms/  shop/  booking/  saas-admin/  realestate/  erp/
-│   └── index.html    # one self-contained demo app per folder
+│   ├── ui.js           # shared logic: router, tables, modals, drawers, SVG charts, icons, store
+│   ├── callora-logo.png
+│   └── favicon.png
+└── <product>/index.html  # one self-contained app per product, each with its own design system
 ```
 
-Changes you make in a demo are saved in your browser's local storage. Use **Reset data** in each demo to restore the sample data.
-
----
-
-© 2026 Callora · AI-first SaaS development · [callora.in](https://callora.in)
+No build step and no dependencies. Open `index.html` or serve the folder (`python3 -m http.server`).
