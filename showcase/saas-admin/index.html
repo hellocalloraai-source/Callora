@@ -3,172 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CloudDesk SaaS Admin — Callora Demo</title>
+<title>Stratus Console — Multi-tenant SaaS · Callora Demo</title>
 <link rel="icon" type="image/png" href="../assets/favicon.png">
-<link rel="stylesheet" href="../assets/style.css">
+<meta name="color-scheme" content="dark">
 <style>
-  .plan{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff}
-  .plan.pop{border:2px solid var(--brand);position:relative}
-  .plan.pop::before{content:"Most popular";position:absolute;top:-11px;left:16px;background:var(--brand);color:#fff;font-size:11px;padding:2px 8px;border-radius:99px}
-  .plan .price{font-size:28px;font-weight:800}
-  .plan ul{padding-left:18px;color:#334155}
-  .switch{position:relative;width:38px;height:22px;display:inline-block}
-  .switch input{opacity:0;width:0;height:0}
-  .switch span{position:absolute;inset:0;background:#cbd5e1;border-radius:99px;cursor:pointer;transition:.2s}
-  .switch span::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
-  .switch input:checked+span{background:var(--brand)}
-  .switch input:checked+span::before{transform:translateX(16px)}
+:root{--bg:#000;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--line:rgba(84,84,88,.55);--t1:#F5F5F7;--t2:#AEAEB2;--t3:#8E8E93;--indigo:#5E5CE6;--indigo-2:#7D7AFF;--green:#30D158;--orange:#FF9F0A;--red:#FF453A;--teal:#64D2FF}
+*{box-sizing:border-box}html,body{margin:0}body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif;background:var(--bg);color:var(--t1);-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.022em}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}a{color:var(--indigo-2)}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12.5px}
+:focus-visible{outline:2px solid var(--indigo-2);outline-offset:2px;border-radius:6px}
+.no-scroll{overflow:hidden}.ic{flex:none}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--s1);border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
+.org{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--s2);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;margin-bottom:14px}
+.org:hover{background:var(--s3)}.org .lg{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.org b{display:block;font-size:14px}.org span{font-size:12px;color:var(--t3)}
+.menu-wrap{position:relative}.menu{position:absolute;left:0;right:0;top:calc(100% - 8px);background:rgba(44,44,46,.96);backdrop-filter:blur(30px);border:1px solid var(--line);border-radius:12px;padding:5px;display:none;z-index:30;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.menu.open{display:block}.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px;border-radius:8px;cursor:pointer;text-align:left}.menu button:hover{background:var(--indigo)}
+.menu .lg{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.grp{font-size:11.5px;color:var(--t3);padding:14px 10px 6px;font-weight:600}
+.nav-i{display:flex;align-items:center;gap:10px;border:0;background:none;width:100%;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--t2);text-align:left}
+.nav-i:hover{background:var(--s2);color:var(--t1)}.nav-i.active{background:var(--indigo);color:#fff}
+.side .foot{margin-top:auto;font-size:12px;color:var(--t3);padding:10px;display:flex;flex-direction:column;gap:8px}
+.top{height:56px;display:flex;align-items:center;gap:12px;padding:0 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(20px);z-index:10}
+.top .ttl{font-weight:600;font-size:15px}.top .env{font-size:12px;color:var(--green);background:rgba(48,209,88,.12);padding:2px 9px;border-radius:99px}
+.main{padding:28px;max-width:1320px;min-width:0}
+#view.enter{animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:8px;border:0;background:var(--s2);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--s3)}.btn-primary{background:var(--indigo)}.btn-primary:hover{background:var(--indigo-2)}.btn-danger{background:var(--red);color:#fff}.btn-ghost{background:none}.btn-ghost:hover{background:var(--s2)}
+.btn-sm{height:28px;padding:0 10px;font-size:13px}.btn:disabled{opacity:.4;cursor:not-allowed}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}.head h1{font-size:28px}.head p{margin:4px 0 0;color:var(--t2)}
+.card{background:var(--s1);border-radius:14px;border:1px solid rgba(84,84,88,.35)}
+.card-h{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 0}.card-h h3{font-size:15px}.card-b{padding:14px 18px 18px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.5fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.kpi{padding:16px 18px}.kpi .l{font-size:12.5px;color:var(--t3)}.kpi .v{font-size:26px;font-weight:600;letter-spacing:-.03em;margin-top:4px}.kpi .d{font-size:12px;margin-top:2px}
+.up{color:var(--green)}.dn{color:var(--red)}.muted{color:var(--t2)}.dim{color:var(--t3)}.small{font-size:12.5px}
+.meter{margin-bottom:16px}.meter .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.bar{height:6px;border-radius:99px;background:var(--s3);overflow:hidden}.bar span{display:block;height:100%;border-radius:99px;background:var(--indigo);transition:width .5s}
+.chart-svg{width:100%;height:auto;display:block}.legend{display:flex;gap:14px;font-size:12px;color:var(--t2);margin-top:8px}.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.donut{display:flex;align-items:center;gap:18px}.donut-legend{list-style:none;padding:0;margin:0;flex:1}.donut-legend li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px}.donut-legend i{width:8px;height:8px;border-radius:2px}.donut-legend b{margin-left:auto}
+.tbl-wrap{overflow-x:auto}.tbl{width:100%;border-collapse:collapse}.tbl th{font-size:12px;color:var(--t3);font-weight:500;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}.tbl td{padding:11px 14px;border-bottom:1px solid rgba(84,84,88,.3);vertical-align:middle}
+.tbl tr.clickable{cursor:pointer}.tbl tr.clickable:hover td{background:var(--s2)}.tbl .sort{margin-left:4px;color:var(--indigo-2)}
+.pager{display:flex;justify-content:flex-end;gap:8px;align-items:center;padding:10px 14px;color:var(--t3);font-size:12.5px}
+.empty{text-align:center;padding:36px;color:var(--t3);display:grid;place-items:center;gap:8px}
+.who{display:flex;align-items:center;gap:10px}.who b{display:block;font-weight:500}.who span{font-size:12.5px;color:var(--t3)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:600;color:#fff;flex:none}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--s2);color:var(--t2);white-space:nowrap}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor}.tag.g{color:var(--green);background:rgba(48,209,88,.12)}.tag.o{color:var(--orange);background:rgba(255,159,10,.12)}.tag.r{color:var(--red);background:rgba(255,69,58,.12)}.tag.b{color:var(--teal);background:rgba(100,210,255,.12)}.tag.i{color:var(--indigo-2);background:rgba(94,92,230,.18)}
+.f{height:34px;border-radius:8px;border:1px solid var(--line);background:var(--s2);padding:0 10px;width:100%}.f:focus{outline:0;border-color:var(--indigo-2)}
+select.f{width:auto}.invalid{border-color:var(--red)!important}.field-err{color:var(--red);font-size:12px;margin-top:4px}
+label.l{display:block;font-size:12.5px;color:var(--t2);margin-bottom:5px}.fld{margin-bottom:14px}
+.toolbar{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:8px;background:var(--s2);border-radius:8px;height:32px;padding:0 10px;color:var(--t3);min-width:240px}.search input{border:0;background:none;outline:0;width:100%;color:var(--t1)}
+.seg{display:inline-flex;background:var(--s2);border-radius:9px;padding:2px}.seg button{border:0;background:none;padding:4px 12px;border-radius:7px;cursor:pointer;color:var(--t2);font-size:13px}.seg button.on{background:var(--s3);color:var(--t1)}
+.switch{position:relative;width:42px;height:25px;display:inline-block;flex:none}.switch input{opacity:0;width:0;height:0}.switch span{position:absolute;inset:0;border-radius:25px;background:var(--s3);transition:.2s;cursor:pointer}.switch span::before{content:"";position:absolute;width:21px;height:21px;left:2px;top:2px;border-radius:50%;background:#fff;transition:.2s}.switch input:checked+span{background:var(--green)}.switch input:checked+span::before{transform:translateX(17px)}.switch input:disabled+span{opacity:.4;cursor:not-allowed}
+.matrix th,.matrix td{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left}
+.plan{padding:22px;display:flex;flex-direction:column;gap:10px;position:relative}.plan.cur{border-color:var(--indigo);box-shadow:0 0 0 1px var(--indigo)}
+.plan .pr{font-size:30px;font-weight:600;letter-spacing:-.03em}.plan ul{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-direction:column;gap:6px;color:var(--t2)}.plan li{display:flex;gap:8px}.plan li .ic{color:var(--green);margin-top:2px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 18px;border-bottom:1px solid rgba(84,84,88,.3)}.setting:last-child{border:0}.setting b{display:block;font-weight:500}.setting span{font-size:12.5px;color:var(--t3)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}.overlay.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--line);border-radius:16px;width:100%;max-width:480px;padding:24px;position:relative;max-height:92vh;overflow:auto;animation:in .2s;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.modal-sm{max-width:400px}.modal-x{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;border:0;background:var(--s2);cursor:pointer;display:grid;place-items:center;color:var(--t2)}
+.m-title{font-size:18px;margin:0 0 6px}.m-body{color:var(--t2);margin:0 0 18px}.m-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.2s;z-index:40}.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:460px;max-width:100vw;background:var(--s1);border-left:1px solid var(--line);z-index:41;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding:24px;overflow:auto}.drawer.open{transform:none}.drawer-x{position:absolute;right:14px;top:14px;width:28px;height:28px;border-radius:50%;border:0;background:var(--s2);cursor:pointer;display:grid;place-items:center;color:var(--t2)}
+.toast-host{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:60}.toast{display:flex;gap:9px;align-items:center;background:rgba(44,44,46,.95);backdrop-filter:blur(20px);border:1px solid var(--line);padding:10px 14px;border-radius:12px;animation:in .2s;box-shadow:0 10px 30px rgba(0,0,0,.5)}.toast .ic{color:var(--green)}.toast-err .ic{color:var(--red)}.toast-info .ic{color:var(--teal)}.toast.out{opacity:0;transition:.25s}
+.burger{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g2,.g3{grid-template-columns:1fr}}
+@media(max-width:780px){.app{grid-template-columns:1fr}.side{position:fixed;left:0;top:0;z-index:45;width:270px;transform:translateX(-100%);transition:.25s}.side.open{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.6)}.burger{display:grid}.main{padding:18px 16px 60px}.top{padding:0 14px}.search{min-width:0;flex:1}
+ .tbl thead{display:none}.tbl tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}.tbl td{display:flex;justify-content:space-between;align-items:center;border:0;padding:5px 14px;gap:12px}.tbl td::before{content:attr(data-label);color:var(--t3);font-size:12px}
+ .matrix thead{display:table-header-group}.matrix tr{display:table-row}.matrix td{display:table-cell}.matrix td::before{content:none}.head h1{font-size:24px}}
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
-    <div class="logo"><img class="mark" src="../assets/callora-logo.png" alt="Callora logo"> CloudDesk Admin</div>
-    <button class="nav-item" data-view="overview">📊 Overview</button>
-    <button class="nav-item" data-view="tenants">🏢 Tenants</button>
-    <button class="nav-item" data-view="billing">💳 Plans & billing</button>
-    <button class="nav-item" data-view="flags">🚩 Feature flags</button>
-    <button class="nav-item" data-view="audit">🔍 Audit log</button>
-    <div class="foot"><img src="../assets/callora-logo.png" alt="" style="width:14px;height:14px;vertical-align:-2px"> Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
-  </aside>
-  <main class="main">
-    <div class="topbar">
-      <div><h1 id="title">Overview</h1><div class="muted small">Multi-tenant SaaS operator console</div></div>
-      <div class="row"><span class="demo-banner">Interactive demo · sample data</span><button class="btn" id="reset">Reset data</button><button class="btn primary" id="newTenant">+ New tenant</button></div>
-    </div>
-    <div id="view"></div>
-  </main>
+ <aside class="side" id="side">
+  <div class="menu-wrap"><button class="org" data-menu aria-haspopup="true" aria-label="Switch organisation"><span class="lg" id="orgLg"></span><span style="flex:1;min-width:0"><b id="orgNm"></b><span id="orgPl"></span></span><span id="i-sw"></span></button><div class="menu" id="orgMenu"></div></div>
+  <div class="grp">Workspace</div>
+  <button class="nav-i" data-view="overview"><span class="ni" data-i="grid"></span>Overview</button>
+  <button class="nav-i" data-view="members"><span class="ni" data-i="users"></span>Members</button>
+  <button class="nav-i" data-view="roles"><span class="ni" data-i="key"></span>Roles & permissions</button>
+  <button class="nav-i" data-view="billing"><span class="ni" data-i="card"></span>Plan & billing</button>
+  <button class="nav-i" data-view="settings"><span class="ni" data-i="settings"></span>Settings</button>
+  <div class="grp">Platform admin</div>
+  <button class="nav-i" data-view="tenants"><span class="ni" data-i="building"></span>All tenants</button>
+  <button class="nav-i" data-view="audit"><span class="ni" data-i="log"></span>Audit log</button>
+  <div class="foot"><span>Stratus is an interactive demo by Callora with sample data.</span><a href="../index.html">All demos</a><button class="btn btn-sm" id="reset" style="align-self:flex-start">Reset demo</button></div>
+ </aside>
+ <div style="min-width:0">
+  <header class="top"><button class="btn btn-ghost burger" id="burger" aria-label="Menu"><span class="ni" data-i="menu"></span></button><span class="ttl" id="ttl"></span><span class="env">Production · EU-Frankfurt</span><span style="margin-left:auto" class="row"><span class="av" style="background:#5E5CE6">AM</span></span></header>
+  <main class="main"><div id="view"></div></main>
+ </div>
 </div>
 <script src="../assets/ui.js"></script>
 <script>
-const { $, $$, esc, money, num, date, avatar, toast, modal, closeModal, router, table, barChart, lineChart, donut, store, uid } = UI;
+"use strict";
+const { $, $$, esc, money, num, compact, date, today, uid, initials, hue, icon, toast, modal, closeModal, confirmDialog, drawer, closeDrawer, router, table, bars, line, donut, store, delay, validate, isEmail } = UI;
+$$(".ni").forEach(e=>e.outerHTML=icon(e.dataset.i,17));$("#i-sw").outerHTML=icon("swap",15);
+const PLANS=[{k:"Starter",p:29,seats:5,storage:50,api:50,f:["5 seats","50 GB storage","50k API calls / month","Email support"]},{k:"Growth",p:99,seats:25,storage:250,api:500,f:["25 seats","250 GB storage","500k API calls / month","SSO with Google & Microsoft","Priority support"]},{k:"Enterprise",p:399,seats:250,storage:2000,api:5000,f:["250 seats","2 TB storage","5M API calls / month","SAML SSO & SCIM","Dedicated database","99.95% uptime SLA"]}];
+const plan=k=>PLANS.find(p=>p.k===k);
+const ROLES=["Owner","Admin","Editor","Viewer","Billing"];
+const PERMS=[["Manage members","members"],["Edit content","edit"],["View content","view"],["Manage billing","billing"],["Manage API keys","api"],["Export data","export"],["View audit log","audit"]];
+const mkM=(arr)=>arr.map(([n,r,st,last])=>({id:uid(),n,e:n.toLowerCase().replace(/[^a-z]+/g,".").replace(/\.$/,"")+"@"+"__",r,st,last}));
+const seed={cur:"acme",orgs:{
+ acme:{n:"Acme Logistics",c:"#5E5CE6",plan:"Enterprise",region:"EU-Frankfurt",sso:true,mfa:true,domain:"acme.stratus.app",storage:1240,api:3120,members:mkM([["Alex Morgan","Owner","Active","Now"],["Hanna Berg","Admin","Active","2h ago"],["Ravi Menon","Editor","Active","Yesterday"],["Lucia Romano","Editor","Active","3 days ago"],["Georgi Atanasov","Billing","Active","Last week"],["Emma Clarke","Viewer","Invited","—"],["Samir Haddad","Editor","Active","1h ago"],["Petra Novakova","Viewer","Suspended","1 month ago"]]),inv:[["INV-3311","2026-12-01",399,"Paid"],["INV-3184","2026-11-01",399,"Paid"],["INV-3052","2026-10-01",399,"Paid"]]},
+ bright:{n:"BrightPath Academy",c:"#30D158",plan:"Growth",region:"EU-Frankfurt",sso:false,mfa:true,domain:"brightpath.stratus.app",storage:96,api:210,members:mkM([["Maria Georgieva","Owner","Active","Now"],["Ivan Petrov","Admin","Active","Today"],["Nina Koleva","Editor","Active","Yesterday"]]),inv:[["INV-3302","2026-12-01",99,"Paid"],["INV-3170","2026-11-01",99,"Paid"]]},
+ kite:{n:"Kite Studio",c:"#FF9F0A",plan:"Starter",region:"EU-Paris",sso:false,mfa:false,domain:"kite.stratus.app",storage:41,api:44,members:mkM([["Jonas Keller","Owner","Active","Now"],["Lea Brandt","Editor","Active","2 days ago"],["Tom Fischer","Viewer","Active","Last week"],["Ana Silva","Editor","Invited","—"]]),inv:[["INV-3290","2026-12-01",29,"Failed"],["INV-3150","2026-11-01",29,"Paid"]]}},
+ matrix:{Owner:["members","edit","view","billing","api","export","audit"],Admin:["members","edit","view","api","export","audit"],Editor:["edit","view","export"],Viewer:["view"],Billing:["view","billing"]},
+ tenants:[["Acme Logistics","Enterprise",142,"Active","EU-Frankfurt",71],["Northern Retail AB","Enterprise",210,"Active","EU-Stockholm",88],["Vega Robotics","Growth",25,"Active","US-East",93],["BrightPath Academy","Growth",22,"Active","EU-Frankfurt",64],["Helios Dental Group","Growth",18,"Active","EU-Paris",42],["Quill Legal","Starter",5,"Past due","EU-Paris",35],["Kite Studio","Starter",4,"Trial","EU-Paris",18],["Lumen Events","Starter",3,"Suspended","EU-Frankfurt",0]].map(([n,p,s,st,r,u])=>({id:uid(),n,p,s,st,r,u})),
+ audit:[["2026-12-08 14:12","alex.morgan","Changed Ravi Menon's role from Viewer to Editor"],["2026-12-08 11:47","hanna.berg","Created API key “warehouse-sync”"],["2026-12-07 18:05","system","Invoice INV-3290 payment failed for Kite Studio"],["2026-12-07 09:20","alex.morgan","Enabled SAML single sign-on"]].map(([at,a,x])=>({at,a,x}))};
+Object.entries(seed.orgs).forEach(([k,o])=>o.members.forEach(m=>m.e=m.e.replace("__",k+".example")));
+const db=store("stratus-saas-v2",seed);const S=()=>db.get();const save=()=>db.save();
+const O=()=>S().orgs[S().cur];
+const log=x=>{S().audit.unshift({at:new Date().toISOString().slice(0,16).replace("T"," "),a:"alex.morgan",x:`[${O().n}] ${x}`});save()};
+const av=n=>`<span class="av" style="background:hsl(${hue(n)},40%,42%)">${esc(initials(n))}</span>`;
+const stTag=s=>`<span class="tag ${s==="Active"?"g":s==="Invited"||s==="Trial"?"b":s==="Past due"?"o":"r"}"><i></i>${s}</span>`;
+function orgUI(){const o=O();$("#orgLg").textContent=initials(o.n);$("#orgLg").style.background=o.c;$("#orgNm").textContent=o.n;$("#orgPl").textContent=o.plan+" plan · "+o.members.length+" members";
+ $("#orgMenu").innerHTML=`<div class="dim small" style="padding:6px 8px">Switch organisation</div>`+Object.entries(S().orgs).map(([k,x])=>`<button data-org="${k}"><span class="lg" style="background:${x.c}">${initials(x.n)}</span><span style="flex:1">${esc(x.n)}</span>${k===S().cur?icon("check",15):""}</button>`).join("")+`<hr><button id="newOrg">${icon("plus",15)} Create organisation</button>`;
+ $$("[data-org]").forEach(b=>b.onclick=()=>{S().cur=b.dataset.org;save();orgUI();go(location.hash.slice(1)||"overview");toast("Switched to "+O().n,"info")});
+ $("#newOrg").onclick=()=>modal(`<h3 class="m-title">Create organisation</h3><p class="m-body">A new isolated workspace with its own members, data and billing.</p><form id="of" novalidate><div class="fld"><label class="l" for="on">Organisation name</label><input class="f" id="on"></div><div class="fld"><label class="l" for="or">Data region</label><select class="f" id="or" style="width:100%"><option>EU-Frankfurt</option><option>EU-Paris</option><option>EU-Stockholm</option><option>US-East</option></select></div><div class="m-actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Create</button></div></form>`,m=>$("#of",m).onsubmit=e=>{e.preventDefault();if(!validate(m,[["#on",v=>v.length>1,"Enter a name"]]))return;const n=$("#on",m).value.trim(),k=uid();S().orgs[k]={n,c:`hsl(${hue(n)},60%,50%)`,plan:"Starter",region:$("#or",m).value,sso:false,mfa:false,domain:n.toLowerCase().replace(/[^a-z0-9]/g,"")+".stratus.app",storage:0,api:0,members:[{id:uid(),n:"Alex Morgan",e:"alex@"+k+".example",r:"Owner",st:"Active",last:"Now"}],inv:[]};S().cur=k;S().tenants.unshift({id:uid(),n,p:"Starter",s:1,st:"Trial",r:$("#or",m).value,u:1});log("Created organisation");closeModal();orgUI();go("overview");toast(n+" created")});}
 
-const PLANS = [
-  { name: "Starter", price: 29, seats: 5, storage: "10 GB", features: ["Core modules", "Email support", "Daily backups"] },
-  { name: "Growth", price: 99, seats: 25, storage: "100 GB", features: ["Everything in Starter", "API access", "SSO (Google, Microsoft)", "Priority support"] },
-  { name: "Enterprise", price: 399, seats: 250, storage: "1 TB", features: ["Everything in Growth", "Dedicated database", "Custom domain & branding", "99.9% SLA", "Audit log export"] }
-];
-const plan = (n) => PLANS.find((p) => p.name === n);
-const seed = {
-  tenants: [
-    { id: "t1", name: "Acme Logistics", domain: "acme.clouddesk.app", plan: "Enterprise", seats: 142, status: "Active", region: "EU-Frankfurt", since: "2025-03-11", usage: 71 },
-    { id: "t2", name: "BrightPath Academy", domain: "brightpath.clouddesk.app", plan: "Growth", seats: 22, status: "Active", region: "EU-Frankfurt", since: "2025-08-02", usage: 64 },
-    { id: "t3", name: "Helios Dental Group", domain: "helios.clouddesk.app", plan: "Growth", seats: 18, status: "Active", region: "EU-Paris", since: "2025-11-19", usage: 42 },
-    { id: "t4", name: "Kite Studio", domain: "kite.clouddesk.app", plan: "Starter", seats: 4, status: "Trial", region: "EU-Frankfurt", since: "2026-11-28", usage: 18 },
-    { id: "t5", name: "Northern Retail AB", domain: "northern.clouddesk.app", plan: "Enterprise", seats: 210, status: "Active", region: "EU-Stockholm", since: "2024-12-01", usage: 88 },
-    { id: "t6", name: "Quill Legal", domain: "quill.clouddesk.app", plan: "Starter", seats: 5, status: "Past due", region: "EU-Paris", since: "2026-02-14", usage: 35 },
-    { id: "t7", name: "Vega Robotics", domain: "vega.clouddesk.app", plan: "Growth", seats: 25, status: "Active", region: "US-East", since: "2026-05-07", usage: 93 },
-    { id: "t8", name: "Lumen Events", domain: "lumen.clouddesk.app", plan: "Starter", seats: 3, status: "Suspended", region: "EU-Frankfurt", since: "2025-06-23", usage: 0 }
-  ],
-  flags: [
-    { key: "ai_assistant", label: "AI assistant (beta)", desc: "In-app AI help for end users", on: true, rollout: 25 },
-    { key: "new_dashboard", label: "New analytics dashboard", desc: "Redesigned reporting module", on: true, rollout: 100 },
-    { key: "dark_mode", label: "Dark mode", desc: "Theme toggle in user settings", on: false, rollout: 0 },
-    { key: "bulk_import", label: "Bulk CSV import v2", desc: "Faster importer with validation preview", on: true, rollout: 50 }
-  ],
-  audit: [
-    { at: "2026-12-08 14:12", actor: "admin@clouddesk.app", action: "Upgraded Vega Robotics to Growth", ip: "10.0.4.12" },
-    { at: "2026-12-08 11:47", actor: "ops@clouddesk.app", action: "Enabled flag bulk_import at 50%", ip: "10.0.4.31" },
-    { at: "2026-12-07 18:05", actor: "billing-bot", action: "Invoice INV-2291 failed for Quill Legal", ip: "system" },
-    { at: "2026-12-07 09:20", actor: "admin@clouddesk.app", action: "Suspended Lumen Events (non-payment)", ip: "10.0.4.12" }
-  ]
+const views={
+ overview(root){const o=O(),p=plan(o.plan);const act=o.members.filter(m=>m.st==="Active").length;
+  root.innerHTML=`<div class="head"><div><h1>${esc(o.n)}</h1><p>${o.plan} plan · ${o.region} · ${esc(o.domain)}</p></div><button class="btn btn-primary" id="inv">${icon("plus",15)} Invite member</button></div>
+  <div class="grid g4"><div class="card kpi"><div class="l">Active members</div><div class="v">${act}<span class="dim" style="font-size:16px"> / ${p.seats}</span></div><div class="d dim">${o.members.filter(m=>m.st==="Invited").length} pending invites</div></div>
+   <div class="card kpi"><div class="l">API calls this month</div><div class="v">${compact(o.api*1000)}</div><div class="d up">▲ 12% vs November</div></div>
+   <div class="card kpi"><div class="l">Storage used</div><div class="v">${o.storage>=1000?(o.storage/1000).toFixed(2)+" TB":o.storage+" GB"}</div><div class="d dim">of ${p.storage>=1000?p.storage/1000+" TB":p.storage+" GB"}</div></div>
+   <div class="card kpi"><div class="l">Next invoice</div><div class="v">${money(p.p)}</div><div class="d dim">1 January 2027</div></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><div class="card-h"><h3>API requests</h3><div class="seg" id="rg"><button class="on" data-r="7">7 days</button><button data-r="30">30 days</button></div></div><div class="card-b" id="c1"></div></div>
+   <div class="card"><div class="card-h"><h3>Plan usage</h3><button class="btn btn-sm" data-view="billing">Manage plan</button></div><div class="card-b">${[["Seats",act,p.seats,""],["Storage",o.storage,p.storage," GB"],["API calls",o.api,p.api,"k"]].map(([l,u,m,s])=>{const pc=Math.min(100,Math.round(u/m*100));return `<div class="meter"><div class="t"><span>${l}</span><span class="dim">${num(u)}${s} of ${num(m)}${s}</span></div><div class="bar"><span style="width:${pc}%;${pc>85?"background:var(--orange)":""}"></span></div></div>`}).join("")}
+    ${o.api/p.api>.6&&o.plan!=="Enterprise"?`<div class="small" style="color:var(--orange);display:flex;gap:6px">${icon("alert",14)} You've used ${Math.round(o.api/p.api*100)}% of API calls. Consider upgrading.</div>`:`<div class="small dim">All usage within plan limits.</div>`}</div></div></div>
+  <div class="card" style="margin-top:14px"><div class="card-h"><h3>Recent activity</h3><button class="btn btn-sm btn-ghost" data-view="audit">View audit log</button></div><div class="card-b">${S().audit.slice(0,4).map(a=>`<div class="spread" style="padding:8px 0;border-bottom:1px solid rgba(84,84,88,.3)"><span>${esc(a.x)}</span><span class="dim small mono">${a.at}</span></div>`).join("")}</div></div>`;
+  const dr=r=>{const n=+r,lab=n===7?["Tue","Wed","Thu","Fri","Sat","Sun","Mon"]:Array.from({length:10},(_,i)=>`${i*3+1} Nov`);const sc=o.api/3000;bars($("#c1"),{labels:lab,series:[{name:"Successful",color:"#5E5CE6",values:lab.map((_,i)=>Math.round((80+((i*37)%40))*sc*(n===30?3:1)))},{name:"Errors",color:"#FF453A",values:lab.map((_,i)=>Math.round((2+(i*7)%5)*sc))}],stacked:true,format:v=>compact(v*1000),grid:"rgba(84,84,88,.4)",text:"#8E8E93"})};
+  dr("7");$$("#rg button").forEach(b=>b.onclick=()=>{$$("#rg button").forEach(x=>x.classList.toggle("on",x===b));dr(b.dataset.r)});$("#inv").onclick=invite;
+ },
+ members(root){const o=O();
+  root.innerHTML=`<div class="head"><div><h1>Members</h1><p>${o.members.length} people in ${esc(o.n)} · ${plan(o.plan).seats} seats on ${o.plan}</p></div><button class="btn btn-primary" id="inv">${icon("plus",15)} Invite member</button></div>
+  <div class="card"><div class="toolbar"><label class="search">${icon("search",15)}<input id="q" placeholder="Search by name or email" aria-label="Search members"></label><select class="f" id="fr" aria-label="Role"><option value="">All roles</option>${ROLES.map(r=>`<option>${r}</option>`).join("")}</select><select class="f" id="fs" aria-label="Status"><option value="">All statuses</option><option>Active</option><option>Invited</option><option>Suspended</option></select></div><div id="t"></div></div>`;
+  const t=table($("#t"),{rows:()=>O().members.filter(m=>(!$("#fr").value||m.r===$("#fr").value)&&(!$("#fs").value||m.st===$("#fs").value)),searchKeys:["n","e"],searchInput:$("#q"),cols:[
+   {key:"n",label:"Member",render:m=>`<div class="who">${av(m.n)}<div><b>${esc(m.n)}</b><span>${esc(m.e)}</span></div></div>`},
+   {key:"r",label:"Role",render:m=>m.r==="Owner"?`<span class="tag i">Owner</span>`:`<select class="f" data-role="${m.id}" aria-label="Role for ${esc(m.n)}">${ROLES.filter(r=>r!=="Owner").map(r=>`<option ${r===m.r?"selected":""}>${r}</option>`).join("")}</select>`},
+   {key:"st",label:"Status",render:m=>stTag(m.st)},{key:"last",label:"Last active",render:m=>`<span class="dim">${m.last}</span>`},
+   {key:"id",label:"",sort:false,render:m=>m.r==="Owner"?"":`<div class="menu-wrap" style="display:inline-block"><button class="btn btn-ghost btn-sm" data-menu aria-label="Actions for ${esc(m.n)}">${icon("more",16)}</button><div class="menu" style="left:auto;right:0;width:200px;top:100%">${m.st==="Invited"?`<button data-a="resend" data-id="${m.id}">${icon("mail",15)} Resend invite</button>`:""}<button data-a="${m.st==="Suspended"?"restore":"suspend"}" data-id="${m.id}">${icon(m.st==="Suspended"?"refresh":"lock",15)} ${m.st==="Suspended"?"Restore access":"Suspend access"}</button><button data-a="remove" data-id="${m.id}" style="color:var(--red)">${icon("trash",15)} Remove</button></div></div>`}]});
+  const bind=()=>{$$("[data-role]").forEach(s=>s.onchange=()=>{const m=O().members.find(x=>x.id===s.dataset.role);const from=m.r;m.r=s.value;log(`Changed ${m.n}'s role from ${from} to ${m.r}`);toast(`${m.n} is now ${m.r}`)});
+   $$("[data-a]").forEach(b=>b.onclick=async()=>{const m=O().members.find(x=>x.id===b.dataset.id),a=b.dataset.a;
+    if(a==="resend"){log(`Resent invite to ${m.e}`);toast("Invite resent to "+m.e)}
+    if(a==="suspend"&&await confirmDialog({title:`Suspend ${m.n}?`,body:"They'll be signed out and lose access until restored.",ok:"Suspend",danger:true})){m.st="Suspended";log(`Suspended ${m.n}`);toast(m.n+" suspended")}
+    if(a==="restore"){m.st="Active";log(`Restored ${m.n}`);toast("Access restored")}
+    if(a==="remove"&&await confirmDialog({title:`Remove ${m.n}?`,body:"They'll lose access to this organisation. Their content stays.",ok:"Remove",danger:true})){O().members=O().members.filter(x=>x!==m);log(`Removed ${m.n}`);toast(m.n+" removed")}
+    save();t.redraw();bind()})};
+  const red=t.redraw;t.redraw=()=>{red();bind()};$("#fr").onchange=t.redraw;$("#fs").onchange=t.redraw;$("#q").addEventListener("input",()=>setTimeout(bind));bind();$("#inv").onclick=invite;
+ },
+ roles(root){
+  const draw=()=>{root.innerHTML=`<div class="head"><div><h1>Roles & permissions</h1><p>Control what each role can do. Owner permissions can't be changed.</p></div></div>
+  <div class="card"><div class="tbl-wrap"><table class="tbl matrix"><thead><tr><th>Permission</th>${ROLES.map(r=>`<th>${r}<div class="dim small" style="font-weight:400">${O().members.filter(m=>m.r===r).length} members</div></th>`).join("")}</tr></thead><tbody>${PERMS.map(([l,k])=>`<tr><td>${l}</td>${ROLES.map(r=>`<td><label class="switch"><input type="checkbox" data-r="${r}" data-k="${k}" ${S().matrix[r].includes(k)?"checked":""} ${r==="Owner"?"disabled":""} aria-label="${l} for ${r}"><span></span></label></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+  <p class="small dim" style="margin-top:12px">${icon("info",13)} Changes apply instantly across all organisations on the platform.</p>`;
+  $$("[data-r]").forEach(c=>c.onchange=()=>{const a=S().matrix[c.dataset.r];if(c.checked)a.push(c.dataset.k);else a.splice(a.indexOf(c.dataset.k),1);const lbl=PERMS.find(p=>p[1]===c.dataset.k)[0];log(`${c.checked?"Granted":"Revoked"} “${lbl}” for ${c.dataset.r}`);toast(`${c.dataset.r}: ${lbl} ${c.checked?"granted":"revoked"}`)});};draw();
+ },
+ billing(root){const o=O();
+  root.innerHTML=`<div class="head"><div><h1>Plan & billing</h1><p>${esc(o.n)} is on <b>${o.plan}</b>. Changes are prorated to the day.</p></div><div class="seg"><button class="on">Monthly</button><button id="yr">Yearly · save 20%</button></div></div>
+  <div class="grid g3">${PLANS.map(p=>`<div class="card plan ${p.k===o.plan?"cur":""}"><div class="spread"><h3 style="font-size:17px">${p.k}</h3>${p.k===o.plan?`<span class="tag i">Current plan</span>`:""}</div><div class="pr">${money(p.p)}<span class="dim" style="font-size:14px;font-weight:400"> / month</span></div><ul>${p.f.map(f=>`<li>${icon("check",14)}${f}</li>`).join("")}</ul><button class="btn ${p.k===o.plan?"":"btn-primary"}" data-plan="${p.k}" ${p.k===o.plan?"disabled":""} style="justify-content:center">${p.k===o.plan?"Current plan":PLANS.indexOf(p)>PLANS.findIndex(x=>x.k===o.plan)?"Upgrade to "+p.k:"Downgrade to "+p.k}</button></div>`).join("")}</div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><div class="card-h"><h3>Invoices</h3></div><div id="it" style="margin-top:8px"></div></div>
+   <div class="card"><div class="card-h"><h3>Payment method</h3></div><div class="card-b"><div class="row" style="background:var(--s2);border-radius:12px;padding:14px">${icon("card",22)}<div style="flex:1"><b>Visa ending 4242</b><div class="small dim">Expires 09/28</div></div><button class="btn btn-sm" id="pm">Update</button></div><div class="small dim" style="margin-top:12px">Billing email: billing@${esc(o.domain.split(".")[0])}.example</div></div></div></div>`;
+  $("#yr").onclick=()=>toast("Yearly billing is shown for illustration in this demo","info");
+  table($("#it"),{rows:()=>o.inv.map(([id,d,a,s])=>({id,d,a,s})),empty:"No invoices yet",cols:[{key:"id",label:"Invoice",render:r=>`<span class="mono">${r.id}</span>`},{key:"d",label:"Date",render:r=>date(r.d)},{key:"a",label:"Amount",render:r=>money(r.a)},{key:"s",label:"Status",render:r=>`<span class="tag ${r.s==="Paid"?"g":"r"}"><i></i>${r.s}</span>`},{key:"x",label:"",sort:false,render:r=>r.s==="Failed"?`<button class="btn btn-sm btn-primary" data-retry="${r.id}">Retry payment</button>`:`<button class="btn btn-sm" data-pdf="${r.id}">${icon("download",14)} PDF</button>`}]});
+  $$("[data-retry]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="Charging…";await delay(700);o.inv.find(x=>x[0]===b.dataset.retry)[3]="Paid";log(`Payment retried for ${b.dataset.retry}`);save();toast("Payment succeeded");go("billing")});
+  $$("[data-pdf]").forEach(b=>b.onclick=()=>toast(b.dataset.pdf+".pdf downloaded (sample)"));
+  $("#pm").onclick=()=>toast("Card updates open a secure payment form in production","info");
+  $$("[data-plan]").forEach(b=>b.onclick=async()=>{const np=plan(b.dataset.plan),up=np.p>plan(o.plan).p;const act=o.members.filter(m=>m.st!=="Suspended").length;
+   if(!up&&act>np.seats)return modal(`<h3 class="m-title">Too many members for ${np.k}</h3><p class="m-body">${np.k} includes ${np.seats} seats and you have ${act} members. Remove or suspend ${act-np.seats} members first.</p><div class="m-actions"><button class="btn" data-close>Close</button><button class="btn btn-primary" data-view="members" onclick="UI.closeModal()">Manage members</button></div>`,null,"modal-sm");
+   if(await confirmDialog({title:`${up?"Upgrade":"Downgrade"} to ${np.k}?`,body:`${money(np.p)} / month. ${up?"New limits apply immediately; you'll be charged a prorated amount today.":"Changes take effect at the end of the billing period."}`,ok:up?"Upgrade":"Downgrade"})){const from=o.plan;o.plan=np.k;const t=S().tenants.find(x=>x.n===o.n);if(t)t.p=np.k;log(`Changed plan from ${from} to ${np.k}`);save();orgUI();go("billing");toast(`Now on ${np.k}`)}});
+ },
+ settings(root){const o=O();
+  root.innerHTML=`<div class="head"><div><h1>Settings</h1><p>Organisation profile, security and data.</p></div></div>
+  <div class="grid g2"><div class="card"><div class="card-h"><h3>Organisation</h3></div><form class="card-b" id="sf" novalidate><div class="fld"><label class="l" for="sn">Name</label><input class="f" id="sn" value="${esc(o.n)}"></div><div class="fld"><label class="l" for="sd">Workspace URL</label><input class="f" id="sd" value="${esc(o.domain)}"></div><div class="fld"><label class="l" for="sr">Data region</label><select class="f" id="sr" style="width:100%">${["EU-Frankfurt","EU-Paris","EU-Stockholm","US-East"].map(r=>`<option ${r===o.region?"selected":""}>${r}</option>`).join("")}</select></div><button class="btn btn-primary">Save changes</button></form></div>
+  <div class="card"><div class="card-h"><h3>Security</h3></div><div style="margin-top:8px">
+   <div class="setting"><div><b>Require two-factor authentication</b><span>All members must use an authenticator app or passkey.</span></div><label class="switch"><input type="checkbox" id="mfa" ${o.mfa?"checked":""}><span></span></label></div>
+   <div class="setting"><div><b>Single sign-on (SAML)</b><span>${o.plan==="Starter"?"Available on Growth and Enterprise.":"Sign in through your identity provider."}</span></div><label class="switch"><input type="checkbox" id="sso" ${o.sso?"checked":""} ${o.plan==="Starter"?"disabled":""}><span></span></label></div>
+   <div class="setting"><div><b>Session timeout</b><span>Sign members out after inactivity.</span></div><select class="f" id="to"><option>8 hours</option><option>24 hours</option><option>7 days</option></select></div></div></div></div>
+  <div class="card" style="margin-top:14px;border-color:rgba(255,69,58,.4)"><div class="setting"><div><b>Export all data</b><span>JSON archive of members, settings and content.</span></div><button class="btn btn-sm" id="exp">${icon("download",14)} Export</button></div><div class="setting"><div><b style="color:var(--red)">Delete organisation</b><span>Permanently delete ${esc(o.n)} and all its data.</span></div><button class="btn btn-sm btn-danger" id="del">Delete…</button></div></div>`;
+  $("#sf").onsubmit=e=>{e.preventDefault();if(!validate($("#sf"),[["#sn",v=>v.length>1,"Enter a name"],["#sd",v=>/^[a-z0-9-]+\.stratus\.app$/.test(v),"Use the format name.stratus.app"]]))return;const old=o.n;o.n=$("#sn").value.trim();o.domain=$("#sd").value.trim();o.region=$("#sr").value;log(old!==o.n?`Renamed organisation from ${old}`:"Updated organisation settings");save();orgUI();toast("Settings saved")};
+  $("#mfa").onchange=e=>{o.mfa=e.target.checked;log(`${o.mfa?"Enabled":"Disabled"} required 2FA`);save();toast(o.mfa?"2FA now required":"2FA no longer required")};
+  $("#sso").onchange=e=>{o.sso=e.target.checked;log(`${o.sso?"Enabled":"Disabled"} SAML SSO`);save();toast(o.sso?"SSO enabled":"SSO disabled")};
+  $("#to").onchange=e=>{log("Session timeout set to "+e.target.value);toast("Session timeout updated")};
+  $("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:"application/json"}));a.download=o.domain.split(".")[0]+"-export.json";a.click();log("Exported organisation data");toast("Export downloaded")};
+  $("#del").onclick=()=>modal(`<h3 class="m-title">Delete ${esc(o.n)}?</h3><p class="m-body">This can't be undone. Type <b>${esc(o.n)}</b> to confirm.</p><input class="f" id="cf" aria-label="Type organisation name"><div class="m-actions"><button class="btn" data-close>Cancel</button><button class="btn btn-danger" id="dd" disabled>Delete organisation</button></div>`,m=>{$("#cf",m).oninput=e=>$("#dd",m).disabled=e.target.value!==o.n;$("#dd",m).onclick=()=>{if(Object.keys(S().orgs).length<2){closeModal();return toast("Keep at least one organisation in the demo","err")}delete S().orgs[S().cur];S().cur=Object.keys(S().orgs)[0];save();closeModal();orgUI();go("overview");toast("Organisation deleted")}});
+ },
+ tenants(root){const T=S().tenants;const mrr=T.filter(t=>t.st!=="Suspended"&&t.st!=="Trial").reduce((a,t)=>a+plan(t.p).p,0);
+  root.innerHTML=`<div class="head"><div><h1>All tenants</h1><p>Platform-wide view across every organisation.</p></div></div>
+  <div class="grid g4"><div class="card kpi"><div class="l">Platform MRR</div><div class="v">${money(mrr*41)}</div><div class="d up">▲ 6.2% MoM</div></div><div class="card kpi"><div class="l">Organisations</div><div class="v">${num(T.length*41)}</div><div class="d up">+23 this month</div></div><div class="card kpi"><div class="l">Net revenue retention</div><div class="v">114%</div><div class="d dim">Trailing 12 months</div></div><div class="card kpi"><div class="l">p95 API latency</div><div class="v">182 ms</div><div class="d dim">99.97% uptime</div></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><div class="card-h"><h3>MRR by plan</h3></div><div class="card-b" id="c1"></div></div><div class="card"><div class="card-h"><h3>Organisations by plan</h3></div><div class="card-b" id="c2"></div></div></div>
+  <div class="card" style="margin-top:14px"><div class="toolbar"><label class="search">${icon("search",15)}<input id="q" placeholder="Search organisations" aria-label="Search organisations"></label></div><div id="t"></div></div>`;
+  line($("#c1"),{labels:["Jul","Aug","Sep","Oct","Nov","Dec"],series:[{name:"Enterprise",color:"#5E5CE6",values:[21,22.4,23.9,25.8,27.6,29.1]},{name:"Growth",color:"#64D2FF",values:[8.2,9,9.6,10.4,11.2,12.1]},{name:"Starter",color:"#FF9F0A",values:[2,2.4,2.6,3.2,3.9,4.2]}],format:v=>"€"+v+"k",grid:"rgba(84,84,88,.4)",text:"#8E8E93",area:false});
+  donut($("#c2"),{parts:PLANS.map((p,i)=>({label:p.k,value:T.filter(t=>t.p===p.k).length*41,color:["#FF9F0A","#64D2FF","#5E5CE6"][i]})),center:num(T.length*41),sub:"orgs",text:"#F5F5F7"});
+  table($("#t"),{rows:()=>S().tenants,searchKeys:["n","r"],searchInput:$("#q"),onRow:openTenant,cols:[{key:"n",label:"Organisation",render:r=>`<div class="who">${av(r.n)}<b>${esc(r.n)}</b></div>`},{key:"p",label:"Plan",render:r=>`<span class="tag i">${r.p}</span>`},{key:"s",label:"Seats"},{key:"u",label:"Usage",render:r=>`<div style="width:110px"><div class="bar"><span style="width:${r.u}%;${r.u>85?"background:var(--orange)":""}"></span></div><span class="small dim">${r.u}%</span></div>`},{key:"r",label:"Region"},{key:"st",label:"Status",render:r=>stTag(r.st)}]});
+ },
+ audit(root){
+  root.innerHTML=`<div class="head"><div><h1>Audit log</h1><p>Every administrative action, immutable and exportable.</p></div><button class="btn" id="exp">${icon("download",15)} Export CSV</button></div><div class="card"><div class="toolbar"><label class="search">${icon("search",15)}<input id="q" placeholder="Filter by actor or action" aria-label="Filter audit log"></label></div><div id="t"></div></div>`;
+  table($("#t"),{rows:()=>S().audit,searchKeys:["a","x"],searchInput:$("#q"),pageSize:12,cols:[{key:"at",label:"Time (UTC)",render:r=>`<span class="mono">${r.at}</span>`},{key:"a",label:"Actor",render:r=>`<span class="mono">${esc(r.a)}</span>`},{key:"x",label:"Action"}]});
+  $("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["time,actor,action\n"+S().audit.map(r=>`${r.at},${r.a},"${r.x}"`).join("\n")],{type:"text/csv"}));a.download="audit-log.csv";a.click();toast("Audit log exported")};
+ }
 };
-const db = store("callora-saas", seed);
-const S = () => db.get();
-const save = () => db.set(S());
-const log = (action) => { S().audit.unshift({ at: new Date().toISOString().slice(0, 16).replace("T", " "), actor: "admin@clouddesk.app", action, ip: "10.0.4.12" }); save(); };
-const stBadge = (s) => `<span class="badge ${s === "Active" ? "ok" : s === "Trial" ? "info" : s === "Past due" ? "warn" : "bad"}">${s}</span>`;
-const mrr = () => S().tenants.filter((t) => ["Active", "Past due"].includes(t.status)).reduce((a, t) => a + plan(t.plan).price, 0);
-
-const views = {
-  overview(root) {
-    $("#title").textContent = "Overview";
-    const T = S().tenants;
-    root.innerHTML = `<div class="grid g4">
-      <div class="card kpi"><div class="label">MRR</div><div class="value">${money(mrr() * 38)}</div><div class="delta up">▲ 6.2% MoM</div></div>
-      <div class="card kpi"><div class="label">Active tenants</div><div class="value">${T.filter((t) => t.status === "Active").length * 41}</div><div class="delta up">▲ 23 this month</div></div>
-      <div class="card kpi"><div class="label">Churn (30d)</div><div class="value">1.8%</div><div class="delta up">▼ 0.4 pts</div></div>
-      <div class="card kpi"><div class="label">API uptime</div><div class="value">99.97%</div><div class="delta muted">p95 latency 182 ms</div></div></div>
-      <div class="grid g2" style="margin-top:16px"><div class="card"><h3>MRR growth (EUR)</h3><div id="o1"></div></div><div class="card"><h3>Tenants by plan</h3><div id="o2"></div></div></div>
-      <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Needs attention</h3>${T.filter((t) => t.status !== "Active" || t.usage > 85).map((t) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(t.name)}</b><div class="muted small">${t.usage > 85 ? `Using ${t.usage}% of plan limits — upsell opportunity` : t.status === "Past due" ? "Payment failed — dunning email sent" : t.status === "Trial" ? "Trial ends in 6 days" : "Account suspended"}</div></span>${t.usage > 85 && t.status === "Active" ? `<span class="badge brand">Upsell</span>` : stBadge(t.status)}</div>`).join("")}</div>
-      <div class="card"><h3>Signups per week</h3><div id="o3"></div></div></div>`;
-    lineChart($("#o1"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], series: [{ name: "MRR", color: "#2563eb", values: [31200, 33900, 36100, 39400, 42800, 45400] }], format: (v) => "€" + Math.round(v / 1000) + "k" });
-    donut($("#o2"), { parts: PLANS.map((p, i) => ({ label: p.name, value: T.filter((t) => t.plan === p.name).length * 41, color: ["#0891b2", "#2563eb", "#7c3aed"][i] })) });
-    barChart($("#o3"), { labels: ["W45", "W46", "W47", "W48", "W49", "W50"], values: [38, 44, 51, 47, 63, 29], color: "#059669" });
-  },
-
-  tenants(root) {
-    $("#title").textContent = "Tenants";
-    root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:12px"><input class="search" id="q" placeholder="Search tenants or domains…"><select id="fs" style="max-width:160px"><option value="">All statuses</option><option>Active</option><option>Trial</option><option>Past due</option><option>Suspended</option></select></div><div id="tt"></div></div>`;
-    const t = table($("#tt"), { rows: () => S().tenants.filter((x) => !$("#fs").value || x.status === $("#fs").value), searchKeys: ["name", "domain"], searchInput: $("#q"), cols: [
-      { key: "name", label: "Tenant", render: (r) => `<div class="row">${avatar(r.name)}<div><a href="#" data-open="${r.id}"><b>${esc(r.name)}</b></a><div class="muted small">${esc(r.domain)}</div></div></div>` },
-      { key: "plan", label: "Plan", render: (r) => `<span class="badge brand">${r.plan}</span>` },
-      { key: "seats", label: "Seats", render: (r) => `${r.seats} / ${plan(r.plan).seats}` },
-      { key: "usage", label: "Usage", render: (r) => `<div style="min-width:110px"><div class="progress"><span style="width:${r.usage}%;${r.usage > 85 ? "background:var(--warn)" : ""}"></span></div><div class="small muted">${r.usage}%</div></div>` },
-      { key: "region", label: "Region" }, { key: "status", label: "Status", render: (r) => stBadge(r.status) }, { key: "since", label: "Customer since", render: (r) => date(r.since) }] });
-    $("#fs").addEventListener("change", t.redraw);
-    root.addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openTenant(a.dataset.open, t.redraw); } });
-  },
-
-  billing(root) {
-    $("#title").textContent = "Plans & billing";
-    const inv = [["INV-2294", "Northern Retail AB", 399, "Paid", "2026-12-01"], ["INV-2293", "Acme Logistics", 399, "Paid", "2026-12-01"], ["INV-2292", "Vega Robotics", 99, "Paid", "2026-12-01"], ["INV-2291", "Quill Legal", 29, "Failed", "2026-12-01"], ["INV-2290", "Helios Dental Group", 99, "Paid", "2026-12-01"]].map(([id, t, a, s, d]) => ({ id, t, a, s, d }));
-    root.innerHTML = `<div class="grid g3">${PLANS.map((p) => `<div class="plan ${p.name === "Growth" ? "pop" : ""}"><h3>${p.name}</h3><div class="price">${money(p.price)}<span class="small muted" style="font-weight:400"> / month</span></div><div class="muted small">Up to ${p.seats} seats · ${p.storage} storage</div><ul>${p.features.map((f) => `<li>${f}</li>`).join("")}</ul><div class="small muted">${S().tenants.filter((t) => t.plan === p.name).length} tenants in this demo</div></div>`).join("")}</div>
-      <div class="card" style="margin-top:16px"><h3>Recent invoices</h3><div id="it"></div></div>`;
-    table($("#it"), { rows: () => inv, cols: [{ key: "id", label: "Invoice", render: (r) => `<b>${r.id}</b>` }, { key: "t", label: "Tenant" }, { key: "d", label: "Date", render: (r) => date(r.d) }, { key: "a", label: "Amount", render: (r) => money(r.a) }, { key: "s", label: "Status", render: (r) => `<span class="badge ${r.s === "Paid" ? "ok" : "bad"}">${r.s}</span>` }, { key: "id", label: "", render: (r) => r.s === "Failed" ? `<button class="btn sm" onclick="UI.toast('Payment retry scheduled · customer emailed')">Retry</button>` : `<button class="btn sm" onclick="UI.toast('PDF invoice downloaded')">PDF</button>` }] });
-  },
-
-  flags(root) {
-    $("#title").textContent = "Feature flags";
-    const draw = () => {
-      root.innerHTML = `<div class="card"><p class="muted">Roll out features gradually across tenants without redeploying.</p>${S().flags.map((f, i) => `<div class="spread" style="padding:14px 0;border-bottom:1px solid var(--line)"><div><b>${esc(f.label)}</b> <code class="small muted">${f.key}</code><div class="muted small">${esc(f.desc)}</div></div>
-        <div class="row"><span class="small muted">Rollout</span><input type="range" min="0" max="100" step="5" value="${f.rollout}" data-r="${i}" style="width:140px" ${f.on ? "" : "disabled"}><b class="small" style="width:38px">${f.rollout}%</b><label class="switch"><input type="checkbox" data-f="${i}" ${f.on ? "checked" : ""}><span></span></label></div></div>`).join("")}</div>`;
-      $$("[data-f]", root).forEach((c) => c.addEventListener("change", () => { const f = S().flags[c.dataset.f]; f.on = c.checked; if (f.on && !f.rollout) f.rollout = 10; log(`${f.on ? "Enabled" : "Disabled"} flag ${f.key}`); draw(); toast(`${f.label} ${f.on ? "enabled" : "disabled"}`); }));
-      $$("[data-r]", root).forEach((r) => r.addEventListener("change", () => { const f = S().flags[r.dataset.r]; f.rollout = +r.value; log(`Set ${f.key} rollout to ${f.rollout}%`); draw(); }));
-    };
-    draw();
-  },
-
-  audit(root) {
-    $("#title").textContent = "Audit log";
-    root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:12px"><input class="search" id="q" placeholder="Filter by actor or action…"><button class="btn sm" onclick="UI.toast('Audit log exported (CSV)')">Export</button></div><div id="at"></div></div>`;
-    table($("#at"), { rows: () => S().audit, searchKeys: ["actor", "action"], searchInput: $("#q"), cols: [{ key: "at", label: "Time (UTC)" }, { key: "actor", label: "Actor" }, { key: "action", label: "Action" }, { key: "ip", label: "IP" }] });
-  }
-};
-
-function openTenant(id, after) {
-  const t = S().tenants.find((x) => x.id === id);
-  modal(`<div class="row">${avatar(t.name)}<div><h2 style="margin:0">${esc(t.name)}</h2><div class="muted small">${esc(t.domain)} · ${t.region}</div></div></div>
-    <div class="grid g2" style="margin:14px 0"><div class="field"><label>Plan</label><select id="tp">${PLANS.map((p) => `<option ${p.name === t.plan ? "selected" : ""}>${p.name}</option>`).join("")}</select></div><div class="field"><label>Status</label><select id="ts">${["Active", "Trial", "Past due", "Suspended"].map((s) => `<option ${s === t.status ? "selected" : ""}>${s}</option>`).join("")}</select></div></div>
-    <div class="row"><button class="btn sm" id="imp">Impersonate admin</button><button class="btn sm" onclick="UI.toast('Password reset email sent to tenant owner')">Reset owner password</button><button class="btn sm" onclick="UI.toast('Backup snapshot started')">Backup now</button></div>
-    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Close</button><button class="btn primary" id="sv">Save changes</button></div>`, (m) => {
-    $("#imp", m).addEventListener("click", () => { log(`Impersonated admin of ${t.name}`); toast("Impersonation session logged in audit trail"); });
-    $("#sv", m).addEventListener("click", () => {
-      const np = $("#tp", m).value, ns = $("#ts", m).value;
-      if (np !== t.plan) log(`Changed ${t.name} plan ${t.plan} → ${np}`);
-      if (ns !== t.status) log(`Changed ${t.name} status ${t.status} → ${ns}`);
-      t.plan = np; t.status = ns; save(); closeModal(); after && after(); toast("Tenant updated");
-    });
-  });
-}
-
-function newTenant() {
-  modal(`<h2>Provision new tenant</h2><div class="field"><label>Organisation name</label><input id="nn"></div><div class="field"><label>Subdomain</label><div class="row" style="flex-wrap:nowrap"><input id="nd" placeholder="company"><span class="muted">.clouddesk.app</span></div></div>
-    <div class="grid g2"><div class="field"><label>Plan</label><select id="np">${PLANS.map((p) => `<option>${p.name}</option>`).join("")}</select></div><div class="field"><label>Data region</label><select id="nr"><option>EU-Frankfurt</option><option>EU-Paris</option><option>EU-Stockholm</option><option>US-East</option></select></div></div>
-    <div class="field"><label>Owner email</label><input id="ne" type="email"></div>
-    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="ns">Provision</button></div>`, (m) => {
-    $("#ns", m).addEventListener("click", () => {
-      const name = $("#nn", m).value.trim(); const sub = ($("#nd", m).value.trim() || name).toLowerCase().replace(/[^a-z0-9]/g, "");
-      if (!name) return toast("Organisation name is required");
-      S().tenants.unshift({ id: uid(), name, domain: `${sub}.clouddesk.app`, plan: $("#np", m).value, seats: 1, status: "Trial", region: $("#nr", m).value, since: new Date().toISOString().slice(0, 10), usage: 1 });
-      log(`Provisioned tenant ${name}`); closeModal(); toast("Tenant provisioned · welcome email sent"); go("tenants");
-    });
-  });
-}
-
-const go = router(views, "overview");
-$("#newTenant").addEventListener("click", newTenant);
-$("#reset").addEventListener("click", () => { db.reset(); go("overview"); toast("Demo data reset"); });
+function invite(){const o=O(),p=plan(o.plan);modal(`<h3 class="m-title">Invite to ${esc(o.n)}</h3><p class="m-body">${o.members.length} of ${p.seats} seats used.</p><form id="if" novalidate><div class="fld"><label class="l" for="ie">Email address</label><input class="f" id="ie" type="email" placeholder="name@company.com"></div><div class="fld"><label class="l" for="ir">Role</label><select class="f" id="ir" style="width:100%">${ROLES.filter(r=>r!=="Owner").map(r=>`<option ${r==="Editor"?"selected":""}>${r}</option>`).join("")}</select></div><div class="m-actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary" id="ib">Send invite</button></div></form>`,m=>$("#if",m).onsubmit=async e=>{e.preventDefault();
+ if(!validate(m,[["#ie",v=>isEmail(v),"Enter a valid email address"],["#ie",v=>!o.members.some(x=>x.e===v),"This person is already a member"]]))return;
+ if(o.members.length>=p.seats){closeModal();return modal(`<h3 class="m-title">No seats left</h3><p class="m-body">${o.plan} includes ${p.seats} seats. Upgrade to invite more people.</p><div class="m-actions"><button class="btn" data-close>Not now</button><button class="btn btn-primary" onclick="UI.closeModal();location.hash='billing'">See plans</button></div>`,null,"modal-sm")}
+ $("#ib",m).disabled=true;await delay(400);const em=$("#ie",m).value.trim();const n=em.split("@")[0].split(/[._-]/).map(s=>s[0].toUpperCase()+s.slice(1)).join(" ");o.members.push({id:uid(),n,e:em,r:$("#ir",m).value,st:"Invited",last:"—"});log(`Invited ${em} as ${$("#ir",m).value}`);save();closeModal();orgUI();toast("Invite sent to "+em);go(location.hash.slice(1)||"overview")})}
+function openTenant(t){drawer(`<div class="who" style="margin-bottom:18px">${av(t.n)}<div><h2 style="font-size:20px">${esc(t.n)}</h2><span>${t.p} · ${t.r}</span></div></div>
+ <div class="card" style="padding:16px;margin-bottom:14px"><div class="meter"><div class="t"><span>Plan usage</span><span class="dim">${t.u}%</span></div><div class="bar"><span style="width:${t.u}%"></span></div></div><div class="spread small"><span class="dim">Seats</span><b>${t.s}</b></div><div class="spread small" style="margin-top:6px"><span class="dim">Status</span>${stTag(t.st)}</div></div>
+ <div style="display:grid;gap:8px"><button class="btn" id="imp" style="justify-content:center">${icon("user",15)} Sign in as admin (logged)</button><button class="btn" id="bk" style="justify-content:center">${icon("database",15)} Create backup snapshot</button><button class="btn ${t.st==="Suspended"?"btn-primary":"btn-danger"}" id="sus" style="justify-content:center">${t.st==="Suspended"?"Reactivate tenant":"Suspend tenant"}</button></div>`,d=>{
+ $("#imp",d).onclick=()=>{S().audit.unshift({at:new Date().toISOString().slice(0,16).replace("T"," "),a:"alex.morgan",x:`Impersonated admin of ${t.n}`});save();toast("Impersonation recorded in the audit log","info")};
+ $("#bk",d).onclick=async e=>{e.target.disabled=true;e.target.textContent="Creating snapshot…";await delay(800);e.target.disabled=false;e.target.textContent="Snapshot created";toast("Backup snapshot created")};
+ $("#sus",d).onclick=async()=>{const s=t.st==="Suspended";if(!s&&!await confirmDialog({title:`Suspend ${t.n}?`,body:"All members lose access immediately. Data is retained.",ok:"Suspend",danger:true}))return;t.st=s?"Active":"Suspended";S().audit.unshift({at:new Date().toISOString().slice(0,16).replace("T"," "),a:"alex.morgan",x:`${s?"Reactivated":"Suspended"} tenant ${t.n}`});save();closeDrawer();go("tenants");toast(`${t.n} ${s?"reactivated":"suspended"}`)}})}
+const TT={overview:"Overview",members:"Members",roles:"Roles & permissions",billing:"Plan & billing",settings:"Settings",tenants:"All tenants",audit:"Audit log"};
+const go=router(views,"overview",{onChange:n=>{$("#ttl").textContent=TT[n];$("#side").classList.remove("open")}});
+orgUI();$("#burger").onclick=()=>$("#side").classList.toggle("open");
+$("#reset").onclick=async()=>{if(await confirmDialog({title:"Reset the demo?",body:"Organisations, members and settings return to the sample data.",ok:"Reset"})){db.reset();orgUI();go("overview");toast("Demo reset")}};
 </script>
 </body>
 </html>

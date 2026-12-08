@@ -3,153 +3,232 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HomeQuest Property Portal — Callora Demo</title>
+<title>Aurelia Estates — Property Portal · Callora Demo</title>
 <link rel="icon" type="image/png" href="../assets/favicon.png">
-<link rel="stylesheet" href="../assets/style.css">
 <style>
-  header.top{background:#fff;border-bottom:1px solid var(--line)}
-  header.top .in{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
-  .brand{white-space:nowrap;flex-wrap:nowrap!important;flex:none}
-  .brand{font-weight:800;font-size:19px}.brand span{color:#059669}
-  .wrap{max-width:1240px;margin:0 auto;padding:20px}
-  .filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:10px;align-items:end}
-  .split{display:grid;grid-template-columns:1fr 420px;gap:18px;margin-top:18px}
-  .listing{display:grid;grid-template-columns:200px 1fr;padding:0;overflow:hidden;cursor:pointer;transition:.15s}
-  .listing:hover,.listing.hl{border-color:#059669;box-shadow:0 6px 24px rgba(5,150,105,.15)}
-  .listing .img{display:grid;place-items:center;font-size:60px;min-height:150px}
-  .listing .body{padding:14px 16px}
-  .price{font-size:20px;font-weight:800}
-  .map{position:sticky;top:16px;height:560px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#e7efe9}
-  .map svg{width:100%;height:100%}
-  .pin{cursor:pointer}
-  .pin rect{transition:.15s}
-  .pin.hl rect{fill:#0f172a}
-  .fav{border:0;background:none;font-size:20px;cursor:pointer}
-  .facts{display:flex;gap:14px;color:#334155;font-size:13px;margin:6px 0}
-  @media(max-width:1000px){.split{grid-template-columns:1fr}.map{position:static;height:320px}.filters{grid-template-columns:1fr 1fr}.listing{grid-template-columns:1fr}}
+:root{--paper:#FFFFFF;--stone:#F4F2EE;--ink:#14201C;--sub:#5F6B66;--line:#E4E1DA;--green:#1E3A34;--green-2:#2B5248;--brass:#A8844E;--brass-soft:#F3ECDF;--red:#B42318}
+*{box-sizing:border-box}html,body{margin:0}body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;letter-spacing:-.008em}
+h1,h2,h3,.serif{font-family:"New York",ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:500;letter-spacing:-.015em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--green)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:4px}
+.no-scroll{overflow:hidden}.ic{flex:none}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--line)}
+.hd{max-width:1360px;margin:0 auto;display:flex;align-items:center;gap:30px;padding:0 28px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;border:0;background:none;cursor:pointer;padding:0}.logo img{width:28px}.logo span{font-family:"New York",ui-serif,Georgia,serif;font-size:23px;letter-spacing:.02em}
+nav.m{display:flex;gap:6px}nav.m button{border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--sub);font-size:15px;border-radius:8px}nav.m button:hover{color:var(--ink)}nav.m button.active{color:var(--ink);font-weight:600}
+.hd .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:500;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:#C9C4BA}.btn-primary{background:var(--green);border-color:var(--green);color:#fff}.btn-primary:hover{background:var(--green-2)}
+.btn-danger{background:var(--red);border-color:var(--red);color:#fff}.btn-sm{height:36px;padding:0 14px;font-size:14px}.btn:disabled{opacity:.4;cursor:not-allowed}
+.cnt{background:var(--brass);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;min-width:18px;text-align:center}
+#view.enter{animation:in .35s ease}@keyframes in{from{opacity:0}to{opacity:1}}
+.sub{color:var(--sub)}.small{font-size:14px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 28px}
+/* hero */
+.hero{position:relative;height:min(78vh,720px);overflow:hidden;background:var(--green)}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,32,28,.05) 30%,rgba(20,32,28,.7))}
+.hero .c{position:absolute;left:0;right:0;bottom:56px;z-index:1;color:#fff}
+.hero h1{font-size:clamp(44px,6vw,80px);line-height:1.02;max-width:820px}
+.hero p{font-size:19px;opacity:.88;margin:14px 0 30px;max-width:560px}
+.qs{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;background:#fff;border-radius:14px;padding:8px;gap:0;max-width:980px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.qs .cell{padding:6px 16px;border-right:1px solid var(--line)}.qs .cell:nth-last-child(2){border:0}
+.qs label{display:block;font-size:12px;color:var(--sub);font-weight:600}.qs input,.qs select{border:0;outline:0;width:100%;font-size:15px;padding:2px 0;background:none;color:var(--ink)}
+/* sections */
+.sec{padding:90px 0 0}.sec-h{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;gap:20px}.sec-h h2{font-size:42px}
+.feat{display:grid;grid-template-columns:1.4fr 1fr;gap:22px}
+.feat .big,.feat .sm{position:relative;border-radius:16px;overflow:hidden;cursor:pointer;border:0;padding:0;text-align:left;background:var(--stone)}
+.feat .big{grid-row:span 2;min-height:560px}.feat .sm{min-height:269px}
+.feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s}.feat button:hover img{transform:scale(1.03)}
+.feat .cap{position:absolute;left:0;right:0;bottom:0;padding:24px;color:#fff;background:linear-gradient(transparent,rgba(20,32,28,.75))}
+.feat .cap h3{font-size:28px}.feat .sm .cap h3{font-size:22px}
+.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.area{border:1px solid var(--line);border-radius:14px;padding:22px;background:#fff;cursor:pointer;text-align:left}.area:hover{border-color:var(--brass)}
+.area h3{font-size:24px}.area .n{color:var(--sub);font-size:14px;margin-top:4px}
+/* search */
+.bar{position:sticky;top:68px;z-index:15;background:#fff;border-bottom:1px solid var(--line)}
+.bar-in{max-width:1360px;margin:0 auto;padding:12px 28px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.f{height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-size:15px}.f:focus{outline:0;border-color:var(--green)}
+textarea.f{height:auto;padding:10px 12px;width:100%;resize:vertical}
+.chipf{height:42px;border:1px solid var(--line);border-radius:999px;padding:0 16px;background:#fff;cursor:pointer;font-size:14px}.chipf.on{background:var(--green);color:#fff;border-color:var(--green)}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;min-height:calc(100vh - 136px)}
+.list{padding:22px 28px 60px;max-width:820px;width:100%;justify-self:end}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px}
+.card{cursor:pointer;text-align:left;background:none;border:0;padding:0;border-radius:14px}
+.card .im{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--stone)}
+.card .im img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.card:hover .im img,.card.hl .im img{transform:scale(1.04)}
+.card .tg{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.94);border-radius:6px;padding:3px 9px;font-size:12.5px;font-weight:600}
+.fav{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.94);display:grid;place-items:center;cursor:pointer}
+.fav.on svg{fill:var(--brass);stroke:var(--brass)}
+.card .pr{font-family:"New York",ui-serif,Georgia,serif;font-size:24px;margin-top:12px}
+.card .ad{color:var(--sub);font-size:14px}.facts{display:flex;gap:16px;font-size:14px;margin-top:6px;color:var(--ink)}.facts span{display:flex;gap:5px;align-items:center}.facts .ic{color:var(--sub)}
+.map{position:sticky;top:136px;height:calc(100vh - 136px);background:#E6EAE4;overflow:hidden}
+.map svg.base{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);background:#fff;border:0;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap;transition:.15s;z-index:1}
+.pin::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+.pin.hl,.pin:hover{background:var(--green);color:#fff;z-index:2;transform:translate(-50%,-100%) scale(1.08)}.pin.hl::after,.pin:hover::after{border-top-color:var(--green)}
+.pin.saved{box-shadow:0 0 0 2px var(--brass),0 4px 14px rgba(0,0,0,.18)}
+.map .legend{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.92);border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--sub)}
+.empty{text-align:center;padding:60px 20px;color:var(--sub);display:grid;place-items:center;gap:10px}
+/* detail */
+.gallery{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:240px 240px;gap:10px;border-radius:18px;overflow:hidden;margin-top:24px;position:relative}
+.gallery button{border:0;padding:0;cursor:zoom-in;overflow:hidden;background:var(--stone)}.gallery button:first-child{grid-row:span 2}
+.gallery img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.gallery button:hover img{transform:scale(1.03)}
+.gallery .all{position:absolute;right:16px;bottom:16px}
+.dgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:64px;margin-top:40px;padding-bottom:90px;align-items:start}
+.dgrid h1{font-size:46px;line-height:1.08}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:28px 0}
+.kv div{padding:18px 0}.kv b{display:block;font-family:"New York",ui-serif,Georgia,serif;font-size:26px;font-weight:500}.kv span{color:var(--sub);font-size:14px}
+.feats{columns:2;padding:0;list-style:none}.feats li{display:flex;gap:8px;align-items:center;padding:6px 0;break-inside:avoid}.feats .ic{color:var(--brass)}
+.panel{border:1px solid var(--line);border-radius:18px;padding:26px;background:#fff;position:sticky;top:92px}
+.agent{display:flex;gap:14px;align-items:center}.agent img{width:62px;height:62px;border-radius:50%;object-fit:cover;background:var(--stone)}
+.seg{display:flex;background:var(--stone);border-radius:10px;padding:3px;margin:18px 0}.seg button{flex:1;border:0;background:none;padding:8px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--sub)}.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.calc{background:var(--brass-soft);border-radius:16px;padding:24px;margin-top:34px}
+.calc .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.calc input[type=range]{width:100%;accent-color:var(--green)}
+label.l{display:block;font-size:13px;font-weight:600;margin-bottom:5px}.fld{margin-bottom:14px}.fld .f{width:100%}
+.invalid{border-color:var(--red)!important}.field-err{color:var(--red);font-size:13px;margin-top:4px}
+.slots{display:flex;gap:8px;flex-wrap:wrap}.slots button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px}.slots button.on{background:var(--green);color:#fff;border-color:var(--green)}
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(10,14,12,.96);z-index:70;display:none;align-items:center;justify-content:center}.lb.open{display:flex}
+.lb img{max-width:88vw;max-height:82vh;border-radius:6px}.lb .x,.lb .pv,.lb .nx{position:absolute;border:0;background:rgba(255,255,255,.12);color:#fff;width:48px;height:48px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.lb .x{top:20px;right:20px}.lb .pv{left:24px}.lb .nx{right:24px}.lb .ct{position:absolute;bottom:24px;color:#fff;font-size:14px;opacity:.8}
+/* agents */
+.agents{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.ag{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}.ag img{width:100%;aspect-ratio:4/3.4;object-fit:cover;background:var(--stone)}.ag .b{padding:20px}
+.tbl-wrap{overflow-x:auto}.tbl{width:100%;border-collapse:collapse}.tbl th{text-align:left;font-size:12.5px;color:var(--sub);font-weight:600;padding:12px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}.tbl td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:middle}.tbl .sort{margin-left:4px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0}.kpis div{background:var(--stone);border-radius:16px;padding:20px}.kpis b{display:block;font-family:"New York",ui-serif,Georgia,serif;font-size:32px;font-weight:500}.kpis span{color:var(--sub);font-size:14px}
+/* overlay */
+.overlay{position:fixed;inset:0;background:rgba(20,32,28,.45);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}.overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:500px;padding:30px;position:relative;max-height:92vh;overflow:auto;animation:in .25s}
+.modal-sm{max-width:400px}.modal-x{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:50%;border:0;background:var(--stone);cursor:pointer;display:grid;place-items:center}
+.m-title{font-family:"New York",ui-serif,Georgia,serif;font-size:26px;font-weight:500;margin:0 0 6px}.m-body{color:var(--sub);margin:0 0 18px}.m-actions{display:flex;gap:10px;justify-content:flex-end}
+.toast-host{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{display:flex;gap:9px;align-items:center;background:var(--green);color:#fff;padding:12px 18px;border-radius:12px;font-size:14.5px;animation:in .25s;box-shadow:0 10px 30px rgba(0,0,0,.2)}.toast.out{opacity:0;transition:.3s}.toast-err{background:var(--red)}.toast-info{background:var(--ink)}
+footer{border-top:1px solid var(--line);margin-top:80px;padding:30px 0;font-size:13.5px;color:var(--sub)}
+.burger{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1100px){.split{grid-template-columns:1fr}.map{display:none}.map.show{display:block;position:fixed;inset:136px 0 0;z-index:14;height:auto}.list{max-width:none;justify-self:stretch}.dgrid{grid-template-columns:1fr;gap:30px}.panel{position:static}.areas,.agents{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.hd{padding:0 16px;gap:12px}nav.m{display:none}nav.m.open{display:flex;flex-direction:column;position:fixed;top:68px;left:0;right:0;background:#fff;padding:12px 16px;border-bottom:1px solid var(--line)}.burger{display:inline-flex}.wrap{padding:0 16px}
+ .hero{height:auto;min-height:640px}.hero .c{bottom:28px}.qs{grid-template-columns:1fr 1fr}.qs .cell{border:0;border-bottom:1px solid var(--line)}.qs .cell:first-child{grid-column:1/-1}.qs .btn{grid-column:1/-1;margin-top:6px}
+ .feat{grid-template-columns:1fr}.feat .big{min-height:380px;grid-row:auto}.sec{padding-top:60px}.sec-h h2{font-size:32px}.cards{grid-template-columns:1fr}.list{padding:18px 16px 60px}.bar-in{padding:10px 16px}
+ .gallery{grid-template-columns:1fr 1fr;grid-template-rows:240px 120px}.gallery button:first-child{grid-column:1/-1;grid-row:auto}.gallery button:nth-child(n+4){display:none}.dgrid h1{font-size:34px}.kv{grid-template-columns:1fr 1fr}.feats{columns:1}.calc .row3{grid-template-columns:1fr}
+ .areas,.agents{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.hd .r .btn-sm span.lbl{display:none}}
 </style>
 </head>
 <body>
-<header class="top"><div class="in">
-  <div class="brand row" style="gap:8px"><img src="../assets/callora-logo.png" alt="Callora logo" style="width:28px;height:28px"><div>Home<span>Quest</span></div></div>
-  <div class="row" style="margin-left:auto"><span class="demo-banner">Real-estate portal demo by Callora</span><button class="btn" id="favBtn">♥ Saved (<span id="fc">0</span>)</button><button class="btn primary" id="agentBtn">Agent dashboard</button></div>
-</div></header>
-
-<div class="wrap" id="portal">
-  <div class="card filters">
-    <div><label>Location or keyword</label><input id="q" placeholder="e.g. Sofia, sea view, garden"></div>
-    <div><label>Type</label><select id="type"><option value="">Any</option><option>Apartment</option><option>House</option><option>Villa</option><option>Studio</option></select></div>
-    <div><label>Deal</label><select id="deal"><option value="">Buy or rent</option><option>Sale</option><option>Rent</option></select></div>
-    <div><label>Min bedrooms</label><select id="beds"><option value="0">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></div>
-    <div><label>Sort</label><select id="sort"><option value="new">Newest</option><option value="low">Price ↑</option><option value="high">Price ↓</option><option value="size">Largest</option></select></div>
-    <button class="btn" id="clear">Clear</button>
-  </div>
-  <div class="split"><div><div class="muted small" id="count" style="margin-bottom:8px"></div><div class="stack" id="list"></div></div><div class="map" id="map"></div></div>
-</div>
-<div class="wrap hidden" id="agent"></div>
-
+<header><div class="hd"><button class="logo" data-view="home"><img src="../assets/callora-logo.png" alt=""><span>Aurelia</span></button>
+<nav class="m" id="mnav" aria-label="Main"><button data-view="search" data-deal="Sale">Buy</button><button data-view="search" data-deal="Rent">Rent</button><button data-view="agents">Agents</button><button data-view="saved">Saved</button><button data-view="agent">Agent desk</button></nav>
+<div class="r"><button class="btn btn-sm" data-view="saved" aria-label="Saved homes"><span class="hi" data-i="heart"></span><span class="lbl">Saved</span><span class="cnt" id="sc">0</span></button><button class="btn btn-sm burger" id="burger" aria-label="Menu"><span class="hi" data-i="menu"></span></button></div></div></header>
+<main id="view"></main>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo gallery"><button class="x" aria-label="Close gallery"><span class="hi" data-i="x"></span></button><button class="pv" aria-label="Previous photo"><span class="hi" data-i="chevronLeft"></span></button><img alt=""><button class="nx" aria-label="Next photo"><span class="hi" data-i="chevronRight"></span></button><span class="ct"></span></div>
+<footer><div class="wrap" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><img src="../assets/callora-logo.png" width="18" alt=""> Aurelia Estates is a fictional agency — an interactive property-portal demo by Callora with sample data. <a href="../index.html">All demos</a> · <button class="btn btn-sm" id="reset" style="height:30px">Reset demo</button></div></footer>
 <script src="../assets/ui.js"></script>
 <script>
-const { $, $$, esc, money, num, date, toast, modal, closeModal, table, barChart, donut, store, uid } = UI;
-
-const LISTINGS = [
-  { id: "h1", title: "Bright 2-bed apartment near city park", city: "Sofia", area: "Lozenets", type: "Apartment", deal: "Sale", price: 189000, beds: 2, baths: 1, size: 78, icon: "🏢", bg: "#dbeafe", x: 22, y: 30, tags: ["Balcony", "Parking", "Lift"], listed: "2026-12-05" },
-  { id: "h2", title: "Family house with garden", city: "Plovdiv", area: "Kamenitsa", type: "House", deal: "Sale", price: 245000, beds: 4, baths: 2, size: 165, icon: "🏡", bg: "#dcfce7", x: 40, y: 58, tags: ["Garden", "Garage", "Fireplace"], listed: "2026-12-02" },
-  { id: "h3", title: "Sea-view villa with pool", city: "Varna", area: "Euxinograd", type: "Villa", deal: "Sale", price: 620000, beds: 5, baths: 4, size: 310, icon: "🏖️", bg: "#cffafe", x: 82, y: 26, tags: ["Sea view", "Pool", "Smart home"], listed: "2026-11-28" },
-  { id: "h4", title: "Modern studio in the centre", city: "Sofia", area: "Center", type: "Studio", deal: "Rent", price: 650, beds: 1, baths: 1, size: 38, icon: "🛋️", bg: "#fef3c7", x: 26, y: 36, tags: ["Furnished", "Metro"], listed: "2026-12-07" },
-  { id: "h5", title: "Penthouse with mountain views", city: "Sofia", area: "Boyana", type: "Apartment", deal: "Sale", price: 395000, beds: 3, baths: 2, size: 142, icon: "🏙️", bg: "#ede9fe", x: 18, y: 42, tags: ["Terrace", "Parking", "Concierge"], listed: "2026-11-30" },
-  { id: "h6", title: "Townhouse close to the beach", city: "Burgas", area: "Sarafovo", type: "House", deal: "Rent", price: 1400, beds: 3, baths: 2, size: 120, icon: "🏘️", bg: "#fee2e2", x: 78, y: 62, tags: ["Pet friendly", "Garden"], listed: "2026-12-01" },
-  { id: "h7", title: "Renovated 1-bed in old town", city: "Plovdiv", area: "Old Town", type: "Apartment", deal: "Rent", price: 520, beds: 1, baths: 1, size: 52, icon: "🏛️", bg: "#e0e7ff", x: 44, y: 54, tags: ["Renovated", "Historic"], listed: "2026-12-06" },
-  { id: "h8", title: "Ski chalet near Bansko lifts", city: "Bansko", area: "Gondola", type: "Villa", deal: "Sale", price: 288000, beds: 4, baths: 3, size: 190, icon: "🏔️", bg: "#f1f5f9", x: 30, y: 76, tags: ["Sauna", "Ski-in"], listed: "2026-11-25" }
-];
-const L = (id) => LISTINGS.find((l) => l.id === id);
-const db = store("callora-realestate", { favs: [], leads: [
-  { id: "e1", listing: "h3", name: "Thomas Becker", email: "thomas@example.com", msg: "Is a viewing possible next week?", date: "2026-12-07", status: "New" },
-  { id: "e2", listing: "h1", name: "Mila Todorova", email: "mila@example.com", msg: "Is the parking space included?", date: "2026-12-06", status: "Contacted" },
-  { id: "e3", listing: "h5", name: "Oliver Grant", email: "oliver@example.com", msg: "Can you share the floor plan?", date: "2026-12-05", status: "Viewing booked" }
-] });
-const S = () => db.get();
-const save = () => db.set(S());
-const priceTxt = (l) => l.deal === "Rent" ? `${money(l.price)}<span class="small muted" style="font-weight:400"> / month</span>` : money(l.price);
-let hover = null;
-
-function filtered() {
-  const q = $("#q").value.toLowerCase(), t = $("#type").value, d = $("#deal").value, b = +$("#beds").value, s = $("#sort").value;
-  return LISTINGS.filter((l) => (!t || l.type === t) && (!d || l.deal === d) && l.beds >= b && [l.title, l.city, l.area, ...l.tags].join(" ").toLowerCase().includes(q))
-    .sort((a, c) => s === "low" ? a.price - c.price : s === "high" ? c.price - a.price : s === "size" ? c.size - a.size : c.listed.localeCompare(a.listed));
-}
-
-function draw() {
-  const list = filtered();
-  $("#fc").textContent = S().favs.length;
-  $("#count").textContent = `${list.length} properties found`;
-  $("#list").innerHTML = list.map((l) => `<div class="card listing ${hover === l.id ? "hl" : ""}" data-id="${l.id}"><div class="img" style="background:${l.bg}">${l.icon}</div><div class="body">
-    <div class="spread"><span class="badge ${l.deal === "Sale" ? "ok" : "info"}">For ${l.deal.toLowerCase()}</span><button class="fav" data-fav="${l.id}" title="Save">${S().favs.includes(l.id) ? "❤️" : "🤍"}</button></div>
-    <div class="price">${priceTxt(l)}</div><b>${esc(l.title)}</b><div class="muted small">📍 ${esc(l.area)}, ${esc(l.city)}</div>
-    <div class="facts"><span>🛏 ${l.beds} bed</span><span>🛁 ${l.baths} bath</span><span>📐 ${l.size} m²</span></div>
-    <div class="row">${l.tags.map((t) => `<span class="badge">${esc(t)}</span>`).join("")}</div></div></div>`).join("") || `<div class="card empty">No properties match. Try widening your filters.</div>`;
-  const ids = list.map((l) => l.id);
-  $("#map").innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
-    <rect width="100" height="100" fill="#e7efe9"/><path d="M70 0 Q75 40 90 55 T100 100 L100 0Z" fill="#bfdbfe"/>
-    <path d="M0 45 Q30 40 50 55 T100 48" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M28 0 Q30 50 22 100" stroke="#fff" stroke-width="1.2" fill="none"/>
-    <text x="86" y="12" font-size="3" fill="#1e40af">Black Sea</text>
-    ${LISTINGS.filter((l) => ids.includes(l.id)).map((l) => `<g class="pin ${hover === l.id ? "hl" : ""}" data-id="${l.id}" transform="translate(${l.x} ${l.y})"><rect x="-8" y="-4" width="16" height="6" rx="3" fill="#059669"/><text x="0" y="0.3" font-size="2.6" fill="#fff" text-anchor="middle" font-weight="700">${l.deal === "Rent" ? "€" + num(l.price) : "€" + Math.round(l.price / 1000) + "k"}</text></g>`).join("")}</svg>`;
-  $$("[data-id]").forEach((el) => {
-    el.addEventListener("mouseenter", () => { hover = el.dataset.id; $$(`[data-id]`).forEach((x) => x.classList.toggle("hl", x.dataset.id === hover)); });
-    el.addEventListener("click", (e) => { if (!e.target.closest("[data-fav]")) openListing(el.dataset.id); });
-  });
-}
-
-function openListing(id) {
-  const l = L(id);
-  const monthly = l.deal === "Sale" ? Math.round(((l.price * 0.8) * (0.045 / 12)) / (1 - Math.pow(1 + 0.045 / 12, -300))) : null;
-  modal(`<div style="background:${l.bg};border-radius:12px;display:grid;place-items:center;font-size:80px;height:180px">${l.icon}</div>
-    <div class="spread" style="margin-top:14px"><div class="price">${priceTxt(l)}</div><span class="badge ${l.deal === "Sale" ? "ok" : "info"}">For ${l.deal.toLowerCase()}</span></div>
-    <h2 style="margin-top:4px">${esc(l.title)}</h2><div class="muted">📍 ${esc(l.area)}, ${esc(l.city)} · listed ${date(l.listed)}</div>
-    <div class="facts"><span>🛏 ${l.beds} bedrooms</span><span>🛁 ${l.baths} bathrooms</span><span>📐 ${l.size} m²</span><span>💶 ${money(Math.round(l.price / l.size))}/m²</span></div>
-    ${monthly ? `<div class="card" style="box-shadow:none;background:#f8fafc;margin:10px 0"><b>Mortgage estimate:</b> ~${money(monthly)}/month <span class="muted small">(20% deposit, 4.5%, 25 years)</span></div>` : ""}
-    <h3 style="margin-top:12px">Request a viewing</h3>
-    <div class="grid g2"><div class="field"><label>Name</label><input id="en"></div><div class="field"><label>Email</label><input id="ee" type="email"></div></div>
-    <div class="field"><label>Message</label><textarea id="em" rows="2">I'm interested in this property. When can I view it?</textarea></div>
-    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Close</button><button class="btn primary" id="send">Send enquiry</button></div>`, (m) => {
-    $("#send", m).addEventListener("click", () => {
-      const name = $("#en", m).value.trim(), email = $("#ee", m).value.trim();
-      if (!name || !email) return toast("Please enter your name and email");
-      S().leads.unshift({ id: uid(), listing: l.id, name, email, msg: $("#em", m).value, date: new Date().toISOString().slice(0, 10), status: "New" });
-      save(); closeModal(); toast("Enquiry sent — the agent will contact you shortly");
-    });
-  });
-}
-
-function drawAgent() {
-  const statuses = ["New", "Contacted", "Viewing booked", "Offer made", "Closed"];
-  $("#agent").innerHTML = `<div class="spread" style="margin-bottom:16px"><h1>Agent dashboard</h1><button class="btn" id="back">← Back to portal</button></div>
-    <div class="grid g4"><div class="card kpi"><div class="label">Active listings</div><div class="value">${LISTINGS.length}</div></div><div class="card kpi"><div class="label">New enquiries</div><div class="value">${S().leads.filter((x) => x.status === "New").length}</div></div><div class="card kpi"><div class="label">Viewings this week</div><div class="value">7</div></div><div class="card kpi"><div class="label">Listing views (30d)</div><div class="value">${num(18420)}</div></div></div>
-    <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Views per listing</h3><div id="v1"></div></div><div class="card"><h3>Listings by type</h3><div id="v2"></div></div></div>
-    <div class="card" style="margin-top:16px"><h3>Enquiries</h3><div id="lt"></div></div>`;
-  barChart($("#v1"), { labels: LISTINGS.map((l) => l.icon), values: [2840, 1960, 4120, 3310, 2250, 1180, 1540, 1220], color: "#059669", format: num });
-  const types = [...new Set(LISTINGS.map((l) => l.type))];
-  donut($("#v2"), { parts: types.map((t, i) => ({ label: t, value: LISTINGS.filter((l) => l.type === t).length, color: ["#059669", "#0891b2", "#7c3aed", "#d97706"][i] })) });
-  table($("#lt"), { rows: () => S().leads, cols: [
-    { key: "date", label: "Date", render: (r) => date(r.date) }, { key: "name", label: "Client", render: (r) => `<b>${esc(r.name)}</b><div class="muted small">${esc(r.email)}</div>` },
-    { key: "listing", label: "Property", render: (r) => `${L(r.listing).icon} ${esc(L(r.listing).title)}` }, { key: "msg", label: "Message" },
-    { key: "status", label: "Status", render: (r) => `<select data-st="${r.id}" style="width:auto">${statuses.map((s) => `<option ${s === r.status ? "selected" : ""}>${s}</option>`).join("")}</select>` }] });
-  $$("[data-st]").forEach((s) => s.addEventListener("change", () => { S().leads.find((x) => x.id === s.dataset.st).status = s.value; save(); toast("Enquiry status updated"); }));
-  $("#back").addEventListener("click", () => { $("#agent").classList.add("hidden"); $("#portal").classList.remove("hidden"); });
-}
-
-document.addEventListener("click", (e) => {
-  const f = e.target.closest("[data-fav]");
-  if (f) { const id = f.dataset.fav; S().favs = S().favs.includes(id) ? S().favs.filter((x) => x !== id) : [...S().favs, id]; save(); draw(); toast(S().favs.includes(id) ? "Saved to favourites" : "Removed from favourites"); }
-});
-["q", "type", "deal", "beds", "sort"].forEach((id) => $("#" + id).addEventListener("input", draw));
-$("#clear").addEventListener("click", () => { ["q", "type", "deal"].forEach((id) => ($("#" + id).value = "")); $("#beds").value = "0"; draw(); });
-$("#favBtn").addEventListener("click", () => {
-  const favs = S().favs.map(L);
-  modal(`<h2>Saved properties</h2>${favs.length ? favs.map((l) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${l.icon} ${esc(l.title)}</span><b>${money(l.price)}</b></div>`).join("") : `<p class="muted">Tap the heart on any listing to save it.</p>`}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Close</button></div>`);
-});
-$("#agentBtn").addEventListener("click", () => { $("#portal").classList.add("hidden"); $("#agent").classList.remove("hidden"); drawAgent(); });
-draw();
+"use strict";
+const { $, $$, esc, money, num, date, today, uid, icon, toast, modal, closeModal, confirmDialog, router, table, store, delay, validate, isEmail } = UI;
+$$(".hi").forEach(e=>e.outerHTML=icon(e.dataset.i,18));
+const U=(id,w=900,h=680)=>`https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=74&auto=format`;
+const IMG={villaPool:"1600596542815-ffad4c1539a9",dusk:"1600585154340-be6161a56a0c",white:"1512917774080-9991f1c4c750",chalet:"1568605114967-8130f3a36994",family:"1570129477492-45c003edd2be",villa2:"1564013799919-ab600027ffc6",studio:"1502672260266-1c1ef2d93688",apt:"1522708323590-d24dbb6b0267",living:"1493809842364-78817add7ffb",lounge:"1505691938895-1758d7feb511",pent:"1600607687939-ce8a6c25118c",modern:"1600566753190-17f0baa2a6c3",poolhouse:"1613490493576-7fde63acd811",seav:"1580587771525-78b9dba3b914"};
+const AG={elena:{n:"Elena Varga",r:"Partner · Coastal homes",img:"1438761681033-6461ffad8d80",ph:"+359 88 410 2210",y:14,sold:112},daniel:{n:"Daniel Weber",r:"Senior agent · City apartments",img:"1500648767791-00dcc994a43e",ph:"+359 88 410 2245",y:9,sold:86},noor:{n:"Noor Haddad",r:"Lettings director",img:"1544005313-94ddf0286df2",ph:"+359 88 410 2290",y:11,sold:140}};
+const H=[
+ {id:"h1",t:"Cliffside villa with infinity pool",city:"Varna",area:"Euxinograd",deal:"Sale",type:"Villa",price:1480000,beds:5,baths:5,size:420,plot:1800,yr:2021,x:78,y:30,ag:"elena",imgs:["villaPool","poolhouse","pent","living","lounge"],tags:["Sea view","Infinity pool","Smart home","Wine cellar"],d:"A contemporary villa set into the cliffs above the Black Sea, with uninterrupted horizon views from every principal room. Floor-to-ceiling glazing opens onto a 22-metre infinity pool and landscaped terraces.",listed:"2026-12-05"},
+ {id:"h2",t:"Architect's house in the pines",city:"Sofia",area:"Boyana",deal:"Sale",type:"House",price:890000,beds:4,baths:3,size:310,plot:1200,yr:2019,x:22,y:40,ag:"daniel",imgs:["dusk","modern","living","pent","apt"],tags:["Mountain view","Garden","Home office","EV charging"],d:"A timber-and-glass family home designed by a celebrated local studio, wrapped in mature pines at the foot of Vitosha. Twenty minutes from the centre, a world away from it.",listed:"2026-12-02"},
+ {id:"h3",t:"Whitewashed villa near the old town",city:"Burgas",area:"Sozopol",deal:"Sale",type:"Villa",price:640000,beds:4,baths:3,size:240,plot:700,yr:2017,x:74,y:64,ag:"elena",imgs:["white","villa2","lounge","living","studio"],tags:["Pool","Walk to beach","Roof terrace"],d:"A bright Mediterranean-style villa a short walk from Sozopol's old town and beaches, with a private pool and a roof terrace made for long evenings.",listed:"2026-11-28"},
+ {id:"h4",t:"Penthouse with wraparound terrace",city:"Sofia",area:"Lozenets",deal:"Sale",type:"Apartment",price:720000,beds:3,baths:2,size:186,plot:0,yr:2023,x:27,y:34,ag:"daniel",imgs:["pent","living","lounge","apt","modern"],tags:["Terrace","Concierge","2 parking spaces"],d:"The top two floors of a boutique building, with a 90 m² wraparound terrace, double-height living room and views across the city to the mountains.",listed:"2026-12-06"},
+ {id:"h5",t:"Family home with orchard garden",city:"Plovdiv",area:"Kamenitsa",deal:"Sale",type:"House",price:385000,beds:4,baths:2,size:205,plot:950,yr:2008,x:42,y:56,ag:"daniel",imgs:["family","living","lounge","studio","apt"],tags:["Garden","Garage","Fireplace"],d:"A generous, well-kept family home on a quiet street, with a mature fruit garden, a double garage and a sunny kitchen opening to the terrace.",listed:"2026-11-30"},
+ {id:"h6",t:"Mountain chalet near the lifts",city:"Bansko",area:"Gondola",deal:"Sale",type:"House",price:465000,beds:4,baths:3,size:230,plot:600,yr:2015,x:31,y:76,ag:"elena",imgs:["chalet","lounge","living","pent","studio"],tags:["Ski-in","Sauna","Fireplace"],d:"A stone-and-timber chalet a five-minute walk from the gondola, with a sauna, boot room and a living room built around an open fireplace.",listed:"2026-11-25"},
+ {id:"h7",t:"Designer studio in the centre",city:"Sofia",area:"Center",deal:"Rent",type:"Apartment",price:950,beds:1,baths:1,size:48,plot:0,yr:2020,x:25,y:37,ag:"noor",imgs:["studio","apt","living","lounge","modern"],tags:["Furnished","Metro 2 min","Balcony"],d:"A fully furnished studio with a separate sleeping alcove, two minutes from the metro and surrounded by cafés.",listed:"2026-12-07"},
+ {id:"h8",t:"Bright two-bedroom by the sea garden",city:"Varna",area:"Center",deal:"Rent",type:"Apartment",price:1350,beds:2,baths:1,size:84,plot:0,yr:2018,x:76,y:36,ag:"noor",imgs:["apt","living","lounge","studio","pent"],tags:["Pet friendly","Sea garden","Lift"],d:"A sunny corner apartment opposite the Sea Garden, newly renovated with an open kitchen and two double bedrooms.",listed:"2026-12-01"},
+ {id:"h9",t:"Modern townhouse with pool",city:"Burgas",area:"Sarafovo",deal:"Rent",type:"House",price:2400,beds:3,baths:3,size:170,plot:300,yr:2022,x:79,y:60,ag:"noor",imgs:["seav","poolhouse","living","lounge","apt"],tags:["Pool","Near airport","Garden"],d:"A crisp new townhouse in a gated community with a shared pool, private garden and 10 minutes to the airport.",listed:"2026-11-29"},
+ {id:"h10",t:"Glass house on the hill",city:"Sofia",area:"Simeonovo",deal:"Sale",type:"Villa",price:1150000,beds:5,baths:4,size:380,plot:2100,yr:2024,x:30,y:46,ag:"daniel",imgs:["modern","dusk","pent","living","lounge"],tags:["Panoramic view","Pool","Gym"],d:"A newly completed villa with panoramic city views, a lap pool, home gym and a self-contained guest wing.",listed:"2026-12-04"}];
+const P=id=>H.find(h=>h.id===id);
+const seed={saved:["h4"],leads:[{id:"e1",h:"h1",n:"Thomas Becker",e:"thomas@example.com",m:"Could we view on Saturday morning?",at:"2026-12-07",type:"Viewing",slot:"Sat 12 Dec, 10:00",st:"New"},{id:"e2",h:"h4",n:"Mila Todorova",e:"mila@example.com",m:"Are both parking spaces included?",at:"2026-12-06",type:"Question",st:"Contacted"},{id:"e3",h:"h2",n:"Oliver Grant",e:"oliver@example.com",m:"Please send the floor plans.",at:"2026-12-05",type:"Question",st:"Viewing booked"}]};
+const db=store("aurelia-estates-v2",seed);const S=()=>db.get();const save=()=>{db.save();$("#sc").textContent=S().saved.length};
+const price=h=>h.deal==="Rent"?`${money(h.price)}<span class="sub" style="font-size:15px;font-family:inherit"> / month</span>`:money(h.price);
+const short=h=>h.deal==="Rent"?"€"+num(h.price):"€"+(h.price>=1e6?(h.price/1e6).toFixed(2).replace(/0$/,"")+"M":Math.round(h.price/1000)+"k");
+const isSaved=id=>S().saved.includes(id);
+let F={deal:"Sale",q:"",type:"",beds:0,max:0,sort:"new"};let cur=null,hover=null;
+const favBtn=h=>`<button class="fav ${isSaved(h.id)?"on":""}" data-fav="${h.id}" aria-pressed="${isSaved(h.id)}" aria-label="${isSaved(h.id)?"Remove from":"Save to"} saved homes">${icon("heart",17)}</button>`;
+const card=h=>`<div class="card ${hover===h.id?"hl":""}" data-h="${h.id}" role="link" tabindex="0" aria-label="${esc(h.t)}"><div class="im"><img src="${U(IMG[h.imgs[0]],720,540)}" alt="" loading="lazy"><span class="tg">${h.deal==="Rent"?"To rent":"For sale"}</span>${favBtn(h)}</div><div class="pr">${price(h)}</div><b style="font-weight:600">${esc(h.t)}</b><div class="ad">${esc(h.area)}, ${esc(h.city)}</div><div class="facts"><span>${icon("bed",15)}${h.beds}</span><span>${icon("bath",15)}${h.baths}</span><span>${icon("ruler",15)}${h.size} m²</span></div></div>`;
+function bind(root){$$("[data-h]",root).forEach(el=>{const o=e=>{if(e.target.closest("[data-fav]"))return;cur=el.dataset.h;go("property")};el.onclick=o;el.onkeydown=e=>{if(e.key==="Enter")o(e)};el.onmouseenter=()=>{hover=el.dataset.h;$$(".pin").forEach(p=>p.classList.toggle("hl",p.dataset.pin===hover))};el.onmouseleave=()=>{hover=null;$$(".pin").forEach(p=>p.classList.remove("hl"))}});
+ $$("[data-fav]",root).forEach(b=>b.onclick=e=>{e.stopPropagation();toggleSave(b.dataset.fav);const on=isSaved(b.dataset.fav);$$(`[data-fav="${b.dataset.fav}"]`).forEach(x=>{x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});const p=$(`.pin[data-pin="${b.dataset.fav}"]`);if(p)p.classList.toggle("saved",on);if(location.hash==="#saved")go("saved")})}
+function toggleSave(id){const i=S().saved.indexOf(id);if(i<0){S().saved.push(id);toast("Saved — find it under Saved homes")}else{S().saved.splice(i,1);toast("Removed from saved homes","info")}save()}
+const views={
+ home(root){const fe=[P("h1"),P("h4"),P("h2")];
+  root.innerHTML=`<section class="hero"><img src="${U(IMG.villaPool,1900,1100)}" alt="A modern villa with a pool at dusk"><div class="c"><div class="wrap"><h1>Homes with a sense of place.</h1><p>Exceptional houses, villas and apartments along the Black Sea coast, in Sofia and in the mountains.</p>
+   <form class="qs" id="qs"><div class="cell"><label for="qq">Location</label><input id="qq" placeholder="City, area or keyword"></div><div class="cell"><label for="qd">Looking to</label><select id="qd"><option value="Sale">Buy</option><option value="Rent">Rent</option></select></div><div class="cell"><label for="qt">Type</label><select id="qt"><option value="">Any</option><option>Villa</option><option>House</option><option>Apartment</option></select></div><div class="cell"><label for="qb">Bedrooms</label><select id="qb"><option value="0">Any</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></div><button class="btn btn-primary">${icon("search",17)} Search</button></form></div></div></section>
+  <div class="wrap"><section class="sec"><div class="sec-h"><h2>Featured this week</h2><button class="btn btn-sm" data-go="Sale">All homes for sale</button></div>
+   <div class="feat">${fe.map((h,i)=>`<button class="${i?"sm":"big"}" data-h="${h.id}"><img src="${U(IMG[h.imgs[0]],i?800:1200,i?520:1100)}" alt="" loading="lazy"><div class="cap"><div class="small" style="opacity:.85">${esc(h.area)}, ${esc(h.city)}</div><h3>${esc(h.t)}</h3><div>${short(h)} · ${h.beds} bedrooms · ${h.size} m²</div></div></button>`).join("")}</div></section>
+   <section class="sec"><div class="sec-h"><h2>Explore by area</h2></div><div class="areas">${["Sofia","Varna","Burgas","Bansko"].map(c=>`<button class="area" data-city="${c}"><h3>${c}</h3><div class="n">${H.filter(h=>h.city===c).length} homes · from ${short(H.filter(h=>h.city===c).sort((a,b)=>a.price-b.price)[0])}</div></button>`).join("")}</div></section>
+   <section class="sec" style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center"><div><h2 style="font-size:40px">Thinking of selling?</h2><p class="sub" style="font-size:18px">Our agents have sold over 300 homes on the coast and in Sofia. Book a free valuation and we'll visit within 48 hours.</p><button class="btn btn-primary" id="val">Request a valuation</button></div><img src="${U(IMG.living,900,600)}" alt="" style="width:100%;border-radius:18px" loading="lazy"></section></div>`;
+  $("#qs").onsubmit=e=>{e.preventDefault();F={...F,q:$("#qq").value.trim().toLowerCase(),deal:$("#qd").value,type:$("#qt").value,beds:+$("#qb").value};go("search")};
+  $$("[data-go]").forEach(b=>b.onclick=()=>{F.deal=b.dataset.go;go("search")});$$("[data-city]").forEach(b=>b.onclick=()=>{F={...F,q:b.dataset.city.toLowerCase(),type:"",beds:0};go("search")});
+  $("#val").onclick=valuation;bind(root);
+ },
+ search(root){
+  root.innerHTML=`<div class="bar"><div class="bar-in"><div class="seg" style="margin:0;width:180px">${["Sale","Rent"].map(d=>`<button class="${F.deal===d?"on":""}" data-d="${d}">${d==="Sale"?"Buy":"Rent"}</button>`).join("")}</div>
+   <input class="f" id="q" placeholder="City, area or feature" value="${esc(F.q)}" aria-label="Search location" style="min-width:200px;flex:1;max-width:320px">
+   <select class="f" id="ty" aria-label="Type"><option value="">Any type</option>${["Villa","House","Apartment"].map(t=>`<option ${F.type===t?"selected":""}>${t}</option>`).join("")}</select>
+   <select class="f" id="bd" aria-label="Bedrooms"><option value="0">Any beds</option>${[1,2,3,4,5].map(b=>`<option value="${b}" ${F.beds===b?"selected":""}>${b}+ beds</option>`).join("")}</select>
+   <select class="f" id="mx" aria-label="Max price"></select>
+   <select class="f" id="so" aria-label="Sort"><option value="new">Newest</option><option value="low">Lowest price</option><option value="high">Highest price</option><option value="size">Largest</option></select>
+   <button class="chipf" id="mapT" style="margin-left:auto">${icon("map",15)} Map</button></div></div>
+   <div class="split"><section class="list"><div class="sub small" id="cnt" style="margin-bottom:16px"></div><div id="res"></div></section><aside class="map" id="map"><svg class="base" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M68 0C72 30 80 46 86 58S100 82 100 100V0Z" fill="#CFE0EA"/><path d="M0 40C20 38 40 44 55 52S85 50 100 47" stroke="#fff" stroke-width=".9" fill="none"/><path d="M26 0C28 30 25 60 20 100" stroke="#fff" stroke-width=".6" fill="none"/><path d="M10 70C30 72 50 66 70 68" stroke="#fff" stroke-width=".5" fill="none"/></svg><div id="pins"></div><div class="legend">Black Sea coast & Bulgaria · illustrative map</div></aside></div>`;
+  $("#so").value=F.sort;
+  const fillMax=()=>{const o=F.deal==="Sale"?[0,400000,700000,1000000,1500000]:[0,1000,1500,2500];$("#mx").innerHTML=o.map(v=>`<option value="${v}" ${F.max===v?"selected":""}>${v?"Up to "+short({deal:F.deal,price:v}):"Any price"}</option>`).join("")};fillMax();
+  const draw=()=>{let L=H.filter(h=>h.deal===F.deal&&(!F.type||h.type===F.type)&&h.beds>=F.beds&&(!F.max||h.price<=F.max)&&[h.t,h.city,h.area,...h.tags].join(" ").toLowerCase().includes(F.q));
+   L.sort((a,b)=>F.sort==="low"?a.price-b.price:F.sort==="high"?b.price-a.price:F.sort==="size"?b.size-a.size:b.listed.localeCompare(a.listed));
+   $("#cnt").innerHTML=`<b style="color:var(--ink)">${L.length} ${L.length===1?"home":"homes"}</b> ${F.deal==="Sale"?"for sale":"to rent"}${F.q?` matching “${esc(F.q)}”`:""}`;
+   $("#res").innerHTML=L.length?`<div class="cards">${L.map(card).join("")}</div>`:`<div class="empty">${icon("search",30)}<h3 style="font-size:26px;color:var(--ink)">No homes match these filters</h3><p>Try a wider price range or fewer bedrooms.</p><button class="btn btn-sm" id="clr">Clear filters</button></div>`;
+   $("#pins").innerHTML=L.map(h=>`<button class="pin ${isSaved(h.id)?"saved":""}" data-pin="${h.id}" style="left:${h.x}%;top:${h.y}%" aria-label="${esc(h.t)}, ${short(h)}">${short(h)}</button>`).join("");
+   $$(".pin").forEach(p=>{p.onclick=()=>{cur=p.dataset.pin;go("property")};p.onmouseenter=()=>{const c=$(`.card[data-h="${p.dataset.pin}"]`);if(c){c.classList.add("hl");c.scrollIntoView({block:"nearest",behavior:"smooth"})}};p.onmouseleave=()=>$$(".card.hl").forEach(c=>c.classList.remove("hl"))});
+   const c=$("#clr");if(c)c.onclick=()=>{F={...F,q:"",type:"",beds:0,max:0};go("search")};bind(root)};
+  $$("[data-d]").forEach(b=>b.onclick=()=>{F.deal=b.dataset.d;F.max=0;$$("[data-d]").forEach(x=>x.classList.toggle("on",x===b));fillMax();draw()});
+  $("#q").oninput=e=>{F.q=e.target.value.trim().toLowerCase();draw()};$("#ty").onchange=e=>{F.type=e.target.value;draw()};$("#bd").onchange=e=>{F.beds=+e.target.value;draw()};$("#mx").onchange=e=>{F.max=+e.target.value;draw()};$("#so").onchange=e=>{F.sort=e.target.value;draw()};
+  $("#mapT").onclick=e=>{const m=$("#map");m.classList.toggle("show");e.currentTarget.classList.toggle("on")};draw();
+ },
+ property(root){const h=P(cur)||H[0],a=AG[h.ag];let mode="view",slot=null;
+  root.innerHTML=`<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px;flex-wrap:wrap"><button class="btn btn-sm" id="bk">${icon("chevronLeft",15)} Back to results</button><div style="display:flex;gap:8px"><button class="btn btn-sm" id="sh">${icon("copy",15)} Share</button><button class="btn btn-sm" id="sv">${icon("heart",15)} ${isSaved(h.id)?"Saved":"Save"}</button></div></div>
+  <div class="gallery">${h.imgs.map((k,i)=>`<button data-g="${i}" aria-label="Open photo ${i+1}"><img src="${U(IMG[k],i?600:1200,i?480:960)}" alt=""></button>`).join("")}<button class="btn btn-sm all" data-g="0">${icon("image",15)} View all ${h.imgs.length} photos</button></div>
+  <div class="dgrid"><div><div class="sub">${esc(h.area)}, ${esc(h.city)} · ${h.type}</div><h1 style="margin:8px 0 10px">${esc(h.t)}</h1><div class="serif" style="font-size:30px">${price(h)}</div>
+   <div class="kv"><div><b>${h.beds}</b><span>Bedrooms</span></div><div><b>${h.baths}</b><span>Bathrooms</span></div><div><b>${h.size} m²</b><span>Interior</span></div><div><b>${h.plot?num(h.plot)+" m²":h.yr}</b><span>${h.plot?"Plot":"Built"}</span></div></div>
+   <p style="font-size:18px;line-height:1.65">${esc(h.d)}</p><h2 style="font-size:28px;margin:34px 0 12px">Features</h2><ul class="feats">${[...h.tags,"Built "+h.yr,"Energy class A","Underfloor heating"].map(t=>`<li>${icon("check",16)}${esc(t)}</li>`).join("")}</ul>
+   ${h.deal==="Sale"?`<div class="calc"><h3 style="font-size:24px">Estimate your monthly payment</h3><div class="row3" style="margin-top:16px"><div><label class="l" for="dp">Deposit <span id="dpv"></span></label><input type="range" id="dp" min="10" max="60" value="20"></div><div><label class="l" for="rt">Interest <span id="rtv"></span></label><input type="range" id="rt" min="2" max="7" step=".1" value="3.9"></div><div><label class="l" for="yr">Term <span id="yrv"></span></label><input type="range" id="yr" min="10" max="35" value="25"></div></div><div style="display:flex;align-items:baseline;gap:10px;margin-top:16px"><span class="serif" style="font-size:38px" id="pay"></span><span class="sub">per month, estimated</span></div><p class="small sub" style="margin:4px 0 0">Indicative only. Speak to a mortgage adviser for a personalised quote.</p></div>`:""}</div>
+   <aside class="panel"><div class="agent"><img src="${U(a.img,160,160)}" alt=""><div><b>${esc(a.n)}</b><div class="small sub">${esc(a.r)}</div><a class="small" href="tel:${a.ph.replace(/\s/g,"")}">${a.ph}</a></div></div>
+    <div class="seg"><button class="on" data-m="view">Book a viewing</button><button data-m="ask">Ask a question</button></div><form id="ef" novalidate></form></aside></div></div>`;
+  const form=()=>{const days=[1,2,3,4,5].map(n=>{const d=new Date(2026,11,8+n);return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})});
+   $("#ef").innerHTML=(mode==="view"?`<label class="l">Choose a time</label><select class="f" id="vd" style="width:100%;margin-bottom:10px" aria-label="Viewing day">${days.map(d=>`<option>${d}</option>`).join("")}</select><div class="slots" style="margin-bottom:16px">${["10:00","12:00","15:00","17:30"].map(t=>`<button type="button" class="${slot===t?"on":""}" data-t="${t}">${t}</button>`).join("")}</div>`:"")+
+   `<div class="fld"><label class="l" for="en">Name</label><input class="f" id="en" autocomplete="name"></div><div class="fld"><label class="l" for="ee">Email</label><input class="f" id="ee" type="email" autocomplete="email"></div><div class="fld"><label class="l" for="em">Message</label><textarea class="f" id="em" rows="3">${mode==="view"?"I'd like to view this home.":"Could you tell me more about this home?"}</textarea></div><button class="btn btn-primary" id="es" style="width:100%">${mode==="view"?"Request viewing":"Send question"}</button><p class="small sub" style="margin:10px 0 0">${esc(a.n.split(" ")[0])} usually replies within 2 hours.</p>`;
+   $$("[data-t]").forEach(b=>b.onclick=()=>{slot=b.dataset.t;$$("[data-t]").forEach(x=>x.classList.toggle("on",x===b))});};
+  form();$$("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$("[data-m]").forEach(x=>x.classList.toggle("on",x===b));form()});
+  $("#ef").onsubmit=async e=>{e.preventDefault();if(mode==="view"&&!slot)return toast("Choose a viewing time","err");if(!validate($("#ef"),[["#en",v=>v.length>1,"Enter your name"],["#ee",isEmail,"Enter a valid email address"]]))return;
+   const b=$("#es");b.disabled=true;b.textContent="Sending…";await delay(600);S().leads.unshift({id:uid(),h:h.id,n:$("#en").value.trim(),e:$("#ee").value.trim(),m:$("#em").value.trim(),at:today(),type:mode==="view"?"Viewing":"Question",slot:mode==="view"?`${$("#vd").value}, ${slot}`:"",st:"New"});save();
+   $("#ef").innerHTML=`<div style="text-align:center;padding:18px 0"><div style="width:52px;height:52px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;margin:0 auto 12px">${icon("check",24)}</div><h3 style="font-size:22px">${mode==="view"?"Viewing requested":"Question sent"}</h3><p class="sub small">${mode==="view"?`${esc(a.n.split(" ")[0])} will confirm your ${slot} viewing by email.`:`${esc(a.n.split(" ")[0])} will reply by email shortly.`}</p></div>`;toast(mode==="view"?"Viewing requested":"Question sent")};
+  if(h.deal==="Sale"){const calc=()=>{const dp=+$("#dp").value,r=+$("#rt").value/1200,n=+$("#yr").value*12,P0=h.price*(1-dp/100);$("#dpv").textContent=dp+"%";$("#rtv").textContent=(+$("#rt").value).toFixed(1)+"%";$("#yrv").textContent=$("#yr").value+" yrs";$("#pay").textContent=money(Math.round(P0*r/(1-Math.pow(1+r,-n))))};["#dp","#rt","#yr"].forEach(s=>$(s).oninput=calc);calc()}
+  $$("[data-g]").forEach(b=>b.onclick=()=>lightbox(h,+b.dataset.g));$("#bk").onclick=()=>{F.deal=h.deal;go("search")};
+  $("#sv").onclick=()=>{toggleSave(h.id);$("#sv").innerHTML=icon("heart",15)+" "+(isSaved(h.id)?"Saved":"Save")};
+  $("#sh").onclick=async()=>{try{await navigator.clipboard.writeText(location.href.split("#")[0]+"#property");toast("Link copied")}catch(e){toast("Copy the address bar to share","info")}};
+ },
+ saved(root){const L=S().saved.map(P);
+  root.innerHTML=`<div class="wrap" style="padding-top:44px;padding-bottom:40px"><h1 style="font-size:48px">Saved homes</h1><p class="sub">${L.length?`${L.length} ${L.length===1?"home":"homes"} saved. We'll email you if a price changes.`:""}</p>${L.length?`<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:26px">${L.map(card).join("")}</div>`:`<div class="empty">${icon("heart",34)}<h3 style="font-size:26px;color:var(--ink)">Nothing saved yet</h3><p>Tap the heart on any home to keep it here.</p><button class="btn btn-primary" data-view="search">Browse homes</button></div>`}</div>`;bind(root)},
+ agents(root){root.innerHTML=`<div class="wrap" style="padding-top:44px;padding-bottom:40px"><h1 style="font-size:48px">Our agents</h1><p class="sub" style="max-width:560px">Local specialists who know every street, school and sea view in their area.</p><div class="agents" style="margin-top:30px">${Object.entries(AG).map(([k,a])=>`<article class="ag"><img src="${U(a.img,600,520)}" alt="" loading="lazy"><div class="b"><h3 style="font-size:26px">${esc(a.n)}</h3><div class="sub small">${esc(a.r)}</div><div style="display:flex;gap:22px;margin:14px 0"><div><b class="serif" style="font-size:24px">${a.y}</b><div class="small sub">years</div></div><div><b class="serif" style="font-size:24px">${a.sold}</b><div class="small sub">homes sold or let</div></div><div><b class="serif" style="font-size:24px">${H.filter(h=>h.ag===k).length}</b><div class="small sub">live listings</div></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-sm" href="tel:${a.ph.replace(/\s/g,"")}">${icon("phone",15)} Call</a><button class="btn btn-sm" data-ag="${k}">View listings</button></div></div></article>`).join("")}</div></div>`;
+  $$("[data-ag]").forEach(b=>b.onclick=()=>{const L=H.filter(h=>h.ag===b.dataset.ag);modal(`<h3 class="m-title">${esc(AG[b.dataset.ag].n)}'s listings</h3>${L.map(h=>`<button data-h2="${h.id}" style="display:flex;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 0;cursor:pointer;text-align:left"><img src="${U(IMG[h.imgs[0]],120,90)}" alt="" style="width:80px;height:60px;border-radius:8px;object-fit:cover"><span style="flex:1"><b style="font-weight:600">${esc(h.t)}</b><span class="small sub" style="display:block">${esc(h.city)}</span></span><span class="serif">${short(h)}</span></button>`).join("")}`,m=>$$("[data-h2]",m).forEach(x=>x.onclick=()=>{closeModal();cur=x.dataset.h2;go("property")}))})},
+ agent(root){const ST=["New","Contacted","Viewing booked","Offer made","Closed"];
+  const draw=()=>{const Ld=S().leads;root.innerHTML=`<div class="wrap" style="padding-top:44px;padding-bottom:40px"><h1 style="font-size:48px">Agent desk</h1><p class="sub">Enquiries and viewing requests from the portal.</p>
+   <div class="kpis"><div><b>${H.length}</b><span>Live listings</span></div><div><b>${Ld.filter(l=>l.st==="New").length}</b><span>New enquiries</span></div><div><b>${Ld.filter(l=>l.type==="Viewing").length}</b><span>Viewing requests</span></div><div><b>${num(18420)}</b><span>Listing views, 30 days</span></div></div><div id="t"></div></div>`;
+   table($("#t"),{rows:()=>S().leads,cols:[{key:"at",label:"Received",render:r=>date(r.at,{day:"numeric",month:"short"})},{key:"n",label:"Client",render:r=>`<b style="font-weight:600">${esc(r.n)}</b><div class="small sub">${esc(r.e)}</div>`},{key:"h",label:"Home",render:r=>`<button class="btn btn-sm" data-open="${r.h}" style="height:auto;padding:4px 10px;text-align:left;white-space:normal">${esc(P(r.h).t)}</button>`},{key:"type",label:"Type",render:r=>`${r.type}${r.slot?`<div class="small sub">${esc(r.slot)}</div>`:""}`},{key:"m",label:"Message",render:r=>`<span class="small">${esc(r.m)}</span>`},{key:"st",label:"Status",render:r=>`<select class="f" data-st="${r.id}" aria-label="Status">${ST.map(s=>`<option ${s===r.st?"selected":""}>${s}</option>`).join("")}</select>`}]});
+   $$("[data-st]").forEach(s=>s.onchange=()=>{S().leads.find(l=>l.id===s.dataset.st).st=s.value;save();toast("Status updated to "+s.value)});$$("[data-open]").forEach(b=>b.onclick=()=>{cur=b.dataset.open;go("property")})};draw()}
+};
+function lightbox(h,i){const lb=$("#lb");const show=()=>{$("img",lb).src=U(IMG[h.imgs[i]],1600,1100);$(".ct",lb).textContent=`${i+1} / ${h.imgs.length}`};show();lb.classList.add("open");document.body.classList.add("no-scroll");$(".x",lb).focus();
+ const close=()=>{lb.classList.remove("open");document.body.classList.remove("no-scroll");document.removeEventListener("keydown",k)};const k=e=>{if(e.key==="Escape")close();if(e.key==="ArrowRight"){i=(i+1)%h.imgs.length;show()}if(e.key==="ArrowLeft"){i=(i-1+h.imgs.length)%h.imgs.length;show()}};
+ document.addEventListener("keydown",k);$(".x",lb).onclick=close;$(".nx",lb).onclick=()=>{i=(i+1)%h.imgs.length;show()};$(".pv",lb).onclick=()=>{i=(i-1+h.imgs.length)%h.imgs.length;show()};lb.onclick=e=>{if(e.target===lb)close()}}
+function valuation(){modal(`<h3 class="m-title">Free valuation</h3><p class="m-body">An agent will visit within 48 hours.</p><form id="vf" novalidate><div class="fld"><label class="l" for="va">Property address</label><input class="f" id="va"></div><div class="fld"><label class="l" for="vn">Name</label><input class="f" id="vn"></div><div class="fld"><label class="l" for="ve">Email</label><input class="f" id="ve" type="email"></div><div class="m-actions"><button type="button" class="btn btn-sm" data-close>Cancel</button><button class="btn btn-sm btn-primary">Request valuation</button></div></form>`,m=>$("#vf",m).onsubmit=e=>{e.preventDefault();if(!validate(m,[["#va",v=>v.length>4,"Enter the property address"],["#vn",v=>v.length>1,"Enter your name"],["#ve",isEmail,"Enter a valid email address"]]))return;closeModal();toast("Valuation requested — we'll be in touch within 48 hours")})}
+const go=router(views,"home",{onChange:()=>$("#mnav").classList.remove("open")});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-deal]");if(b){F.deal=b.dataset.deal;F.max=0}},true);
+$("#burger").onclick=()=>$("#mnav").classList.toggle("open");
+$("#reset").onclick=async()=>{if(await confirmDialog({title:"Reset the demo?",body:"Saved homes and enquiries return to the sample data.",ok:"Reset"})){db.reset();save();go("home");toast("Demo reset")}};
+save();
 </script>
 </body>
 </html>

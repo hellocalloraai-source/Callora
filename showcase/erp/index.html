@@ -3,184 +3,211 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpsCore ERP (HR & Inventory) — Callora Demo</title>
+<title>Ledger ERP — Operations · Callora Demo</title>
 <link rel="icon" type="image/png" href="../assets/favicon.png">
-<link rel="stylesheet" href="../assets/style.css">
+<style>
+:root{--bg:#F2F2F7;--card:#fff;--ink:#1D1D1F;--sub:#6E6E73;--line:#E5E5EA;--hair:#D1D1D6;--blue:#0066CC;--blue-soft:#E8F1FB;--green:#248A3D;--green-soft:#E7F5EA;--orange:#C93400;--orange-soft:#FFF1E6;--red:#D70015;--red-soft:#FDEBEC;--graph:#3A3A3C}
+*{box-sizing:border-box}html,body{margin:0}body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.015em}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--blue)}
+.num,.tnum{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-radius:4px}
+.no-scroll{overflow:hidden}.ic{flex:none}
+.top{position:sticky;top:0;z-index:20;background:rgba(242,242,247,.85);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--hair)}
+.top-in{max-width:1500px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:0 20px;height:52px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap}.brand img{width:22px}
+.brand small{font-weight:400;color:var(--sub);font-size:12px}
+.mods{display:flex;background:rgba(118,118,128,.12);border-radius:8px;padding:2px;margin:0 auto;overflow-x:auto;max-width:100%}
+.mods button{border:0;background:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:13px;white-space:nowrap;color:var(--ink)}
+.mods button.active{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:500}
+.inbox{position:relative;border:0;background:none;cursor:pointer;width:32px;height:32px;border-radius:8px;display:grid;place-items:center}.inbox:hover{background:rgba(0,0,0,.05)}
+.inbox b{position:absolute;top:1px;right:0;background:var(--red);color:#fff;border-radius:99px;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px}
+.wrap{max-width:1500px;margin:0 auto;padding:20px 20px 60px}
+#view.enter{animation:in .2s ease}@keyframes in{from{opacity:0}to{opacity:1}}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}.ph h1{font-size:22px}.ph p{margin:2px 0 0;color:var(--sub)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:6px;border:1px solid var(--hair);background:#fff;cursor:pointer;font-weight:500;white-space:nowrap;font-size:13px}
+.btn:hover{background:#F9F9FB}.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn-primary:hover{background:#0058B0}
+.btn-danger{background:var(--red);border-color:var(--red);color:#fff}.btn-ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn-sm{height:24px;padding:0 8px;font-size:12px}.btn:disabled{opacity:.4;cursor:not-allowed}.btn-ghost{border-color:transparent;background:none}
+.grp{background:var(--card);border-radius:10px;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);overflow:hidden}
+.grp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}.grp-h h3{font-size:13px}
+.grp-b{padding:12px 14px}
+.g{display:grid;gap:12px}.g6{grid-template-columns:repeat(6,1fr)}.g2{grid-template-columns:1.4fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g21{grid-template-columns:2fr 1fr}
+.kpi{padding:12px 14px}.kpi .l{color:var(--sub);font-size:12px}.kpi .v{font-size:21px;font-weight:600;letter-spacing:-.02em;margin-top:2px}.kpi .d{font-size:11.5px;margin-top:1px}
+.up{color:var(--green)}.dn{color:var(--red)}.sub{color:var(--sub)}.small{font-size:12px}
+.chart-svg{width:100%;height:auto;display:block}.legend{display:flex;gap:14px;font-size:11.5px;color:var(--sub);margin-top:6px}.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.donut{display:flex;align-items:center;gap:14px}.donut-legend{list-style:none;padding:0;margin:0;flex:1}.donut-legend li{display:flex;gap:8px;align-items:center;padding:3px 0}.donut-legend i{width:8px;height:8px;border-radius:2px}.donut-legend b{margin-left:auto;font-weight:500}
+.tbl-wrap{overflow-x:auto}.tbl{width:100%;border-collapse:collapse}
+.tbl th{position:sticky;top:0;background:#FAFAFC;font-weight:500;color:var(--sub);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px;cursor:pointer;user-select:none}
+.tbl td{padding:6px 10px;border-bottom:1px solid #F0F0F3;white-space:nowrap;vertical-align:middle}
+.tbl tbody tr:nth-child(even) td{background:#FBFBFD}.tbl tr.clickable{cursor:pointer}.tbl tr.clickable:hover td{background:var(--blue-soft)}
+.tbl .num{text-align:right}.tbl .sort{color:var(--blue);margin-left:3px}
+.pager{display:flex;justify-content:flex-end;gap:6px;align-items:center;padding:8px 10px;color:var(--sub);font-size:12px;border-top:1px solid var(--line)}
+.empty{text-align:center;padding:30px;color:var(--sub);display:grid;place-items:center;gap:6px}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:1px 8px;border-radius:4px;background:#F2F2F7;color:var(--graph)}
+.st i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.g{background:var(--green-soft);color:var(--green)}.st.o{background:var(--orange-soft);color:var(--orange)}.st.r{background:var(--red-soft);color:var(--red)}.st.b{background:var(--blue-soft);color:var(--blue)}
+.tb{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.f{height:28px;border:1px solid var(--hair);border-radius:6px;padding:0 8px;background:#fff;font-size:13px}.f:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,102,204,.15)}
+textarea.f{height:auto;padding:6px 8px;width:100%}
+.srch{display:flex;align-items:center;gap:6px;height:28px;border-radius:6px;background:rgba(118,118,128,.12);padding:0 8px;color:var(--sub);min-width:220px}.srch input{border:0;background:none;outline:0;width:100%;font-size:13px}
+.seg{display:inline-flex;background:rgba(118,118,128,.12);border-radius:7px;padding:2px}.seg button{border:0;background:none;padding:2px 10px;border-radius:5px;cursor:pointer;font-size:12px}.seg button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:500}
+.invalid{border-color:var(--red)!important}.field-err{color:var(--red);font-size:11.5px;margin-top:3px}
+label.l{display:block;font-size:12px;color:var(--sub);margin-bottom:3px}.fld{margin-bottom:10px}.fld .f{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.appr{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #F0F0F3}.appr:last-child{border:0}
+.appr .ico{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;flex:none}
+.meter{height:5px;border-radius:3px;background:#E5E5EA;overflow:hidden;width:80px;display:inline-block;vertical-align:middle}.meter span{display:block;height:100%;background:var(--green)}
+.lines td{padding:4px 6px}.lines .f{width:100%}
+.pl td:first-child{padding-left:14px}.pl .tot td{font-weight:600;border-top:1px solid var(--hair);background:#FAFAFC!important}.pl .ind td:first-child{padding-left:28px;color:var(--sub)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.25);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}.overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:560px;padding:20px;position:relative;max-height:92vh;overflow:auto;animation:in .15s;box-shadow:0 20px 60px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.1)}
+.modal-sm{max-width:380px}.modal-x{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;border:0;background:#F2F2F7;cursor:pointer;display:grid;place-items:center;color:var(--sub)}
+.m-title{font-size:15px;margin:0 0 4px}.m-body{color:var(--sub);margin:0 0 14px}.m-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.2s;z-index:40}.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:420px;max-width:100vw;background:#fff;z-index:41;transform:translateX(100%);transition:transform .25s ease;padding:18px;overflow:auto;box-shadow:-10px 0 40px rgba(0,0,0,.15)}.drawer.open{transform:none}.drawer-x{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;border:0;background:#F2F2F7;cursor:pointer;display:grid;place-items:center}
+.toast-host{position:fixed;bottom:16px;right:16px;display:flex;flex-direction:column;gap:6px;z-index:60}.toast{display:flex;gap:8px;align-items:center;background:rgba(29,29,31,.92);color:#fff;padding:8px 12px;border-radius:8px;animation:in .2s}.toast .ic{color:#30D158}.toast-err .ic{color:#FF453A}.toast-info .ic{color:#64D2FF}.toast.out{opacity:0;transition:.25s}
+footer{max-width:1500px;margin:0 auto;padding:0 20px 30px;color:var(--sub);font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1200px){.g6{grid-template-columns:repeat(3,1fr)}.g2,.g21,.g3{grid-template-columns:1fr}}
+@media(max-width:760px){.top-in{height:auto;flex-wrap:wrap;padding:8px 12px;gap:8px}.mods{order:3;width:100%;margin:0}.inbox{margin-left:auto}.wrap{padding:14px 12px 50px}.g6{grid-template-columns:1fr 1fr}.srch{min-width:0;flex:1}.two{grid-template-columns:1fr}
+ .tbl.cards thead{display:none}.tbl.cards tr{display:block;border-bottom:1px solid var(--line);padding:4px 0}.tbl.cards td{display:flex;justify-content:space-between;border:0;padding:3px 10px;white-space:normal;gap:10px;background:none!important}.tbl.cards td::before{content:attr(data-label);color:var(--sub)}}
+</style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="logo"><img class="mark" src="../assets/callora-logo.png" alt="Callora logo"> OpsCore ERP</div>
-    <button class="nav-item" data-view="home">🏠 Overview</button>
-    <div class="small" style="padding:10px 10px 4px;color:#64748b">PEOPLE</div>
-    <button class="nav-item" data-view="employees">👥 Employees</button>
-    <button class="nav-item" data-view="leave">🌴 Leave requests</button>
-    <div class="small" style="padding:10px 10px 4px;color:#64748b">OPERATIONS</div>
-    <button class="nav-item" data-view="inventory">📦 Inventory</button>
-    <button class="nav-item" data-view="purchasing">🧾 Purchase orders</button>
-    <div class="foot"><img src="../assets/callora-logo.png" alt="" style="width:14px;height:14px;vertical-align:-2px"> Demo by Callora · sample data only<br><a href="../index.html" style="color:#94a3b8">← All demos</a></div>
-  </aside>
-  <main class="main">
-    <div class="topbar">
-      <div><h1 id="title">Overview</h1><div class="muted small">HR, inventory and purchasing in one back office</div></div>
-      <div class="row"><span class="demo-banner">Interactive demo · sample data</span><button class="btn" id="reset">Reset data</button></div>
-    </div>
-    <div id="view"></div>
-  </main>
-</div>
+<header class="top"><div class="top-in"><div class="brand"><img src="../assets/callora-logo.png" alt="">Ledger <small>Nordline Manufacturing Ltd</small></div>
+<nav class="mods" aria-label="Modules"><button data-view="overview">Overview</button><button data-view="inventory">Inventory</button><button data-view="procurement">Procurement</button><button data-view="sales">Sales</button><button data-view="finance">Finance</button><button data-view="people">People</button><button data-view="reports">Reports</button></nav>
+<button class="inbox" id="inbox" aria-label="Approvals inbox"><span id="i-bx"></span><b id="ibn">0</b></button></div></header>
+<main class="wrap"><div id="view"></div></main>
+<footer><img src="../assets/callora-logo.png" width="14" alt=""> Ledger is an interactive ERP demo by Callora. Nordline Manufacturing and all figures are fictional. <a href="../index.html">All demos</a> · <button class="btn btn-sm" id="reset">Reset demo</button></footer>
 <script src="../assets/ui.js"></script>
 <script>
-const { $, $$, esc, money, num, date, avatar, toast, modal, closeModal, router, table, barChart, donut, store, uid } = UI;
-
-const DEPTS = ["Engineering", "Sales", "Operations", "Finance", "HR"];
-const seed = {
-  employees: [
-    { id: "e1", name: "Nikolai Dimov", role: "Senior .NET Developer", dept: "Engineering", email: "nikolai@opscore.example", start: "2022-03-14", salary: 4200, status: "Active", leaveLeft: 14 },
-    { id: "e2", name: "Hanna Berg", role: "Sales Manager", dept: "Sales", email: "hanna@opscore.example", start: "2021-09-01", salary: 3900, status: "Active", leaveLeft: 9 },
-    { id: "e3", name: "Ravi Menon", role: "Java Developer", dept: "Engineering", email: "ravi@opscore.example", start: "2023-06-19", salary: 3600, status: "Active", leaveLeft: 18 },
-    { id: "e4", name: "Lucia Romano", role: "Warehouse Lead", dept: "Operations", email: "lucia@opscore.example", start: "2020-01-08", salary: 2900, status: "On leave", leaveLeft: 3 },
-    { id: "e5", name: "Georgi Atanasov", role: "Financial Controller", dept: "Finance", email: "georgi@opscore.example", start: "2019-11-25", salary: 4500, status: "Active", leaveLeft: 11 },
-    { id: "e6", name: "Emma Clarke", role: "HR Business Partner", dept: "HR", email: "emma@opscore.example", start: "2024-02-05", salary: 3300, status: "Active", leaveLeft: 20 },
-    { id: "e7", name: "Petra Novakova", role: "QA Engineer", dept: "Engineering", email: "petra@opscore.example", start: "2025-04-01", salary: 3000, status: "Probation", leaveLeft: 10 },
-    { id: "e8", name: "Samir Haddad", role: "Logistics Coordinator", dept: "Operations", email: "samir@opscore.example", start: "2023-10-16", salary: 2700, status: "Active", leaveLeft: 15 }
-  ],
-  leave: [
-    { id: "lv1", emp: "e3", type: "Annual", from: "2026-12-21", to: "2026-12-31", days: 7, reason: "Family holiday", status: "Pending" },
-    { id: "lv2", emp: "e2", type: "Annual", from: "2026-12-14", to: "2026-12-16", days: 3, reason: "Personal", status: "Pending" },
-    { id: "lv3", emp: "e7", type: "Sick", from: "2026-12-08", to: "2026-12-08", days: 1, reason: "Flu", status: "Pending" },
-    { id: "lv4", emp: "e4", type: "Parental", from: "2026-11-15", to: "2027-01-15", days: 44, reason: "Parental leave", status: "Approved" },
-    { id: "lv5", emp: "e1", type: "Annual", from: "2026-10-06", to: "2026-10-10", days: 5, reason: "Travel", status: "Approved" }
-  ],
-  items: [
-    { id: "i1", sku: "LAP-14-PRO", name: "Laptop 14\" Pro", cat: "IT equipment", qty: 12, min: 10, cost: 1150, loc: "WH-Sofia A1" },
-    { id: "i2", sku: "MON-27-4K", name: "Monitor 27\" 4K", cat: "IT equipment", qty: 6, min: 8, cost: 320, loc: "WH-Sofia A2" },
-    { id: "i3", sku: "CHR-ERG-01", name: "Ergonomic office chair", cat: "Furniture", qty: 24, min: 10, cost: 210, loc: "WH-Plovdiv B1" },
-    { id: "i4", sku: "PAP-A4-500", name: "A4 paper (box of 5 reams)", cat: "Consumables", qty: 3, min: 15, cost: 22, loc: "WH-Sofia C3" },
-    { id: "i5", sku: "HDS-USB-BT", name: "Wireless headset", cat: "IT equipment", qty: 31, min: 12, cost: 85, loc: "WH-Sofia A3" },
-    { id: "i6", sku: "DSK-STD-160", name: "Standing desk 160 cm", cat: "Furniture", qty: 4, min: 5, cost: 460, loc: "WH-Plovdiv B2" },
-    { id: "i7", sku: "TON-HP-26A", name: "Printer toner 26A", cat: "Consumables", qty: 9, min: 6, cost: 74, loc: "WH-Sofia C1" }
-  ],
-  pos: [
-    { id: "PO-1088", supplier: "TechSupply EU", items: "Monitor 27\" 4K × 10", total: 3200, status: "Sent", date: "2026-12-04", eta: "2026-12-12" },
-    { id: "PO-1087", supplier: "OfficePro Ltd", items: "A4 paper × 40", total: 880, status: "Approved", date: "2026-12-03", eta: "2026-12-10" },
-    { id: "PO-1086", supplier: "ErgoWorks", items: "Standing desk 160 cm × 6", total: 2760, status: "Received", date: "2026-11-24", eta: "2026-12-02" }
-  ]
+"use strict";
+const { $, $$, esc, money, num, compact, date, today, uid, icon, toast, modal, closeModal, confirmDialog, drawer, closeDrawer, router, table, bars, line, donut, store, delay, validate } = UI;
+$("#i-bx").outerHTML=icon("bell",17);
+const WH=["Sofia DC","Plovdiv Plant","Varna Port"];
+const SUP=[{id:"s1",n:"Baltic Steel AB",terms:30},{id:"s2",n:"Danube Polymers",terms:45},{id:"s3",n:"TechSupply EU",terms:30},{id:"s4",n:"OfficePro Ltd",terms:14},{id:"s5",n:"EuroPack GmbH",terms:30}];
+const I=(sku,n,cat,wh,qty,min,cost,price,sup)=>({sku,n,cat,wh,qty,min,cost,price,sup});
+const seed={
+ items:[I("RM-STL-2040","Cold-rolled steel sheet 2mm","Raw materials","Plovdiv Plant",420,300,38.5,0,"s1"),I("RM-STL-3060","Steel tube 30×60","Raw materials","Plovdiv Plant",140,200,22.1,0,"s1"),I("RM-PP-0100","Polypropylene granulate (25kg)","Raw materials","Plovdiv Plant",88,120,41,0,"s2"),I("CP-MOT-0750","Motor 0.75kW","Components","Plovdiv Plant",64,40,118,0,"s3"),I("CP-CTL-0100","Controller board v3","Components","Plovdiv Plant",22,50,64,0,"s3"),I("PK-BOX-L","Shipping carton L","Packaging","Sofia DC",1200,800,1.9,0,"s5"),I("PK-PAL-EU","EUR pallet","Packaging","Varna Port",95,60,14,0,"s5"),I("FG-CV-1200","Conveyor module CV-1200","Finished goods","Sofia DC",38,20,980,1890,""),I("FG-CV-2400","Conveyor module CV-2400","Finished goods","Sofia DC",12,15,1640,3150,""),I("FG-ST-0600","Workstation frame ST-600","Finished goods","Varna Port",57,30,420,860,""),I("FG-RK-1800","Storage rack RK-1800","Finished goods","Sofia DC",9,25,310,640,""),I("OF-PAP-A4","A4 paper box","Office","Sofia DC",14,20,22,0,"s4")],
+ pos:[{id:"PO-2041",sup:"s3",lines:[{sku:"CP-CTL-0100",q:100,c:64}],st:"Pending approval",at:"2026-12-07",by:"Ravi Menon",need:"2026-12-18"},{id:"PO-2040",sup:"s1",lines:[{sku:"RM-STL-3060",q:400,c:22.1}],st:"Approved",at:"2026-12-05",by:"Lucia Romano",need:"2026-12-15"},{id:"PO-2039",sup:"s2",lines:[{sku:"RM-PP-0100",q:200,c:41}],st:"Sent",at:"2026-12-02",by:"Lucia Romano",need:"2026-12-12"},{id:"PO-2038",sup:"s5",lines:[{sku:"PK-BOX-L",q:2000,c:1.9}],st:"Received",at:"2026-11-26",by:"Samir Haddad",need:"2026-12-03"},{id:"PO-2037",sup:"s4",lines:[{sku:"OF-PAP-A4",q:40,c:22}],st:"Rejected",at:"2026-11-24",by:"Emma Clarke",need:"2026-12-01",note:"Use framework agreement supplier"}],
+ sos:[{id:"SO-7812",cust:"Alpine Logistics GmbH",region:"DACH",lines:[{sku:"FG-CV-1200",q:6}],st:"Picking",at:"2026-12-07"},{id:"SO-7811",cust:"Nordwind Freight",region:"Nordics",lines:[{sku:"FG-CV-2400",q:2},{sku:"FG-ST-0600",q:10}],st:"Pending",at:"2026-12-07"},{id:"SO-7810",cust:"MedLine Clinics",region:"Bulgaria",lines:[{sku:"FG-RK-1800",q:12}],st:"Shipped",at:"2026-12-04"},{id:"SO-7809",cust:"Helix Biotech",region:"France",lines:[{sku:"FG-ST-0600",q:24}],st:"Invoiced",at:"2026-11-29"},{id:"SO-7808",cust:"Urban Eats Group",region:"DACH",lines:[{sku:"FG-CV-1200",q:3}],st:"Invoiced",at:"2026-11-27"}],
+ emp:[["Nikolai Dimov","Production lead","Operations","Plovdiv Plant",4200],["Hanna Berg","Sales director","Sales","Sofia DC",5100],["Ravi Menon","Buyer","Procurement","Sofia DC",3300],["Lucia Romano","Procurement manager","Procurement","Sofia DC",4300],["Georgi Atanasov","Financial controller","Finance","Sofia DC",4800],["Emma Clarke","HR business partner","People","Sofia DC",3600],["Samir Haddad","Warehouse supervisor","Operations","Varna Port",2900],["Petra Novakova","QA engineer","Operations","Plovdiv Plant",3100],["Ivan Kolev","Machine operator","Operations","Plovdiv Plant",2100],["Mila Ivanova","Account manager","Sales","Sofia DC",3400]].map(([n,r,d,l,s],i)=>({id:"E"+(101+i),n,r,d,l,s,leave:[18,9,14,20,11,7,16,12,21,15][i]})),
+ leave:[{id:"L1",emp:"E103",type:"Annual",from:"2026-12-21",to:"2026-12-31",days:7,st:"Pending"},{id:"L2",emp:"E109",type:"Annual",from:"2026-12-14",to:"2026-12-16",days:3,st:"Pending"},{id:"L3",emp:"E108",type:"Sick",from:"2026-12-08",to:"2026-12-08",days:1,st:"Approved"}],
+ exp:[{id:"X1",emp:"E102",what:"Client dinner — Alpine Logistics",amt:286,st:"Pending"},{id:"X2",emp:"E110",what:"Train to Plovdiv",amt:42,st:"Pending"},{id:"X3",emp:"E104",what:"Supplier visit, Gdańsk",amt:690,st:"Approved"}],
+ log:[]};
+const db=store("ledger-erp-v2",seed);const S=()=>db.get();const save=()=>{db.save();badge()};
+const item=s=>S().items.find(i=>i.sku===s),sup=id=>SUP.find(s=>s.id===id),emp=id=>S().emp.find(e=>e.id===id);
+const poTot=p=>p.lines.reduce((a,l)=>a+l.q*l.c,0),soTot=o=>o.lines.reduce((a,l)=>a+l.q*item(l.sku).price,0);
+const stc={"Draft":"","Pending approval":"o","Approved":"b","Sent":"b","Received":"g","Rejected":"r","Pending":"o","Picking":"b","Shipped":"b","Invoiced":"g","Approved ":"g"};
+const stt=s=>`<span class="st ${stc[s]??""}"><i></i>${s}</span>`;
+const pend=()=>S().pos.filter(p=>p.st==="Pending approval").length+S().leave.filter(l=>l.st==="Pending").length+S().exp.filter(x=>x.st==="Pending").length;
+const badge=()=>{const n=pend();$("#ibn").textContent=n;$("#ibn").style.display=n?"grid":"none"};
+const M=["Jul","Aug","Sep","Oct","Nov","Dec"];
+const FIN={rev:[612,588,655,702,734,486],cogs:[371,360,392,418,431,291],opex:[148,146,151,157,162,120]};
+const ser={grid:"#EEEEF2",text:"#8E8E93"};
+const csv=(name,rows)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n")],{type:"text/csv"}));a.download=name;a.click();toast(name+" exported")};
+const views={
+ overview(root){const inv=S().items.reduce((a,i)=>a+i.qty*i.cost,0),low=S().items.filter(i=>i.qty<i.min),openPO=S().pos.filter(p=>["Approved","Sent","Pending approval"].includes(p.st));
+  root.innerHTML=`<div class="ph"><div><h1>Operations overview</h1><p>Tuesday 8 December 2026 · all sites</p></div><div class="seg" id="site"><button class="on" data-s="">All sites</button>${WH.map(w=>`<button data-s="${w}">${w}</button>`).join("")}</div></div>
+  <div class="g g6">${[["Revenue, December MTD",money(486000),"▲ 4.2% vs Nov pace","up"],["Gross margin",Math.round((1-FIN.cogs[5]/FIN.rev[5])*100)+"%","▲ 0.6 pts","up"],["Cash position",money(1284000),"Runway 9.4 months",""],["Inventory value",money(Math.round(inv)),low.length+" items below reorder",low.length?"dn":""],["Open purchase orders",money(Math.round(openPO.reduce((a,p)=>a+poTot(p),0))),openPO.length+" orders",""],["Headcount",S().emp.length*14,"+3 this quarter","up"]].map(([l,v,d,c])=>`<div class="grp kpi"><div class="l">${l}</div><div class="v tnum">${v}</div><div class="d ${c}">${d}</div></div>`).join("")}</div>
+  <div class="g g21" style="margin-top:12px"><div class="grp"><div class="grp-h"><h3>Revenue, cost of goods and operating expense (€k)</h3><span class="small sub">Jul–Dec 2026</span></div><div class="grp-b" id="c1"></div></div>
+   <div class="grp"><div class="grp-h"><h3>Approvals waiting for you</h3><span class="st o">${pend()}</span></div><div id="ap"></div></div></div>
+  <div class="g g2" style="margin-top:12px"><div class="grp"><div class="grp-h"><h3>Reorder alerts</h3><button class="btn btn-sm" data-view="inventory">Open inventory</button></div><div id="lw"></div></div><div class="grp"><div class="grp-h"><h3>Stock value by site</h3></div><div class="grp-b" id="c2"></div></div></div>`;
+  bars($("#c1"),{labels:M,series:[{name:"Revenue",color:"#0066CC",values:FIN.rev},{name:"COGS",color:"#8E8E93",values:FIN.cogs},{name:"OpEx",color:"#C7C7CC",values:FIN.opex}],format:v=>"€"+v+"k",...ser,height:210,radius:2});
+  const site=s=>{const it=S().items.filter(i=>!s||i.wh===s);donut($("#c2"),{parts:WH.map((w,k)=>({label:w,value:Math.round(S().items.filter(i=>i.wh===w).reduce((a,i)=>a+i.qty*i.cost,0)),color:["#0066CC","#5AC8FA","#8E8E93"][k],fmt:money(Math.round(S().items.filter(i=>i.wh===w).reduce((a,i)=>a+i.qty*i.cost,0)))})),center:compact(it.reduce((a,i)=>a+i.qty*i.cost,0)),sub:s||"all sites",size:130,thickness:16,text:"#1D1D1F"});
+   table($("#lw"),{rows:()=>S().items.filter(i=>i.qty<i.min&&(!s||i.wh===s)),empty:"No items below reorder level",cols:[{key:"sku",label:"SKU"},{key:"n",label:"Item"},{key:"wh",label:"Site"},{key:"qty",label:"On hand",cls:"num",render:r=>`<b class="dn">${num(r.qty)}</b>`},{key:"min",label:"Reorder at",cls:"num"},{key:"x",label:"",sort:false,render:r=>r.sup?`<button class="btn btn-sm" data-po="${r.sku}">Create PO</button>`:`<span class="small sub">Production</span>`}]});
+   $$("[data-po]").forEach(b=>b.onclick=()=>poModal(b.dataset.po))};
+  site("");$$("#site button").forEach(b=>b.onclick=()=>{$$("#site button").forEach(x=>x.classList.toggle("on",x===b));site(b.dataset.s)});approvals($("#ap"),()=>go("overview"));
+ },
+ inventory(root){root.innerHTML=`<div class="ph"><div><h1>Inventory</h1><p>${S().items.length} SKUs across ${WH.length} sites</p></div><div style="display:flex;gap:6px"><button class="btn" id="ex">${icon("download",14)} Export</button><button class="btn btn-primary" id="np">${icon("plus",14)} Purchase order</button></div></div>
+  <div class="grp"><div class="tb"><label class="srch">${icon("search",14)}<input id="q" placeholder="Search SKU or item" aria-label="Search inventory"></label><select class="f" id="w" aria-label="Site"><option value="">All sites</option>${WH.map(w=>`<option>${w}</option>`).join("")}</select><select class="f" id="c" aria-label="Category"><option value="">All categories</option>${[...new Set(S().items.map(i=>i.cat))].map(c=>`<option>${c}</option>`).join("")}</select><label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="lo"> Below reorder only</label><span class="small sub" id="tv" style="margin-left:auto"></span></div><div id="t"></div></div>`;
+  const rows=()=>{const r=S().items.filter(i=>(!$("#w").value||i.wh===$("#w").value)&&(!$("#c").value||i.cat===$("#c").value)&&(!$("#lo").checked||i.qty<i.min));$("#tv").textContent="Value "+money(Math.round(r.reduce((a,i)=>a+i.qty*i.cost,0)));return r};
+  const t=table($("#t"),{rows,searchKeys:["sku","n"],searchInput:$("#q"),onRow:adjust,cols:[{key:"sku",label:"SKU"},{key:"n",label:"Description"},{key:"cat",label:"Category"},{key:"wh",label:"Site"},{key:"qty",label:"On hand",cls:"num",render:r=>`<span class="${r.qty<r.min?"dn":""}" style="font-weight:600">${num(r.qty)}</span>`},{key:"min",label:"Reorder at",cls:"num",render:r=>num(r.min)},{key:"cover",label:"Cover",sort:false,render:r=>`<span class="meter"><span style="width:${Math.min(100,r.qty/r.min/2*100)}%;${r.qty<r.min?"background:var(--red)":""}"></span></span>`},{key:"cost",label:"Unit cost",cls:"num",render:r=>money(r.cost,"EUR",2)},{key:"val",label:"Value",cls:"num",sort:false,render:r=>money(Math.round(r.qty*r.cost))}]});
+  ["#w","#c","#lo"].forEach(s=>$(s).onchange=t.redraw);$("#np").onclick=()=>poModal();$("#ex").onclick=()=>csv("inventory.csv",[["SKU","Item","Site","Qty","Reorder","Unit cost"],...S().items.map(i=>[i.sku,i.n,i.wh,i.qty,i.min,i.cost])]);
+ },
+ procurement(root){let f="";
+  root.innerHTML=`<div class="ph"><div><h1>Procurement</h1><p>Purchase orders over €5,000 require approval from the procurement manager.</p></div><button class="btn btn-primary" id="np">${icon("plus",14)} New purchase order</button></div>
+  <div class="grp"><div class="tb"><div class="seg" id="sf">${["","Pending approval","Approved","Sent","Received","Rejected"].map(s=>`<button class="${s===f?"on":""}" data-f="${s}">${s||"All"} ${s?`(${S().pos.filter(p=>p.st===s).length})`:""}</button>`).join("")}</div></div><div id="t"></div></div>`;
+  const t=table($("#t"),{rows:()=>S().pos.filter(p=>!f||p.st===f),onRow:poDrawer,cols:[{key:"id",label:"PO",render:r=>`<b>${r.id}</b>`},{key:"sup",label:"Supplier",render:r=>sup(r.sup).n},{key:"lines",label:"Lines",sort:false,render:r=>r.lines.map(l=>`${l.q}× ${l.sku}`).join(", ")},{key:"tot",label:"Total",cls:"num",sort:false,render:r=>money(Math.round(poTot(r)))},{key:"by",label:"Requested by"},{key:"at",label:"Created",render:r=>date(r.at,{day:"2-digit",month:"short"})},{key:"need",label:"Needed by",render:r=>date(r.need,{day:"2-digit",month:"short"})},{key:"st",label:"Status",render:r=>stt(r.st)}]});
+  $$("#sf button").forEach(b=>b.onclick=()=>{f=b.dataset.f;$$("#sf button").forEach(x=>x.classList.toggle("on",x===b));t.redraw()});$("#np").onclick=()=>poModal();
+ },
+ sales(root){const FL=["Pending","Picking","Shipped","Invoiced"];
+  root.innerHTML=`<div class="ph"><div><h1>Sales orders</h1><p>Confirming an order reserves stock; shipping deducts it.</p></div><button class="btn btn-primary" id="ns">${icon("plus",14)} New sales order</button></div>
+  <div class="g g6" style="margin-bottom:12px">${FL.map(s=>`<div class="grp kpi"><div class="l">${s}</div><div class="v">${S().sos.filter(o=>o.st===s).length}</div><div class="d sub">${money(S().sos.filter(o=>o.st===s).reduce((a,o)=>a+soTot(o),0))}</div></div>`).join("")}</div>
+  <div class="grp"><div id="t"></div></div>`;
+  table($("#t"),{rows:()=>S().sos,cols:[{key:"id",label:"Order",render:r=>`<b>${r.id}</b>`},{key:"cust",label:"Customer"},{key:"region",label:"Region"},{key:"lines",label:"Lines",sort:false,render:r=>r.lines.map(l=>`${l.q}× ${l.sku}`).join(", ")},{key:"tot",label:"Value",cls:"num",sort:false,render:r=>money(soTot(r))},{key:"at",label:"Date",render:r=>date(r.at,{day:"2-digit",month:"short"})},{key:"st",label:"Status",render:r=>stt(r.st)},{key:"x",label:"",sort:false,render:r=>r.st!=="Invoiced"?`<button class="btn btn-sm" data-adv="${r.id}">${{Pending:"Start picking",Picking:"Ship",Shipped:"Invoice"}[r.st]}</button>`:""}]});
+  $$("[data-adv]").forEach(b=>b.onclick=async()=>{const o=S().sos.find(x=>x.id===b.dataset.adv);const nx=FL[FL.indexOf(o.st)+1];
+   if(nx==="Shipped"){const short=o.lines.find(l=>item(l.sku).qty<l.q);if(short)return toast(`Not enough ${short.sku} in stock (${item(short.sku).qty} available)`,"err");if(!await confirmDialog({title:`Ship ${o.id}?`,body:`Stock will be deducted from ${o.lines.map(l=>item(l.sku).wh).filter((v,i,a)=>a.indexOf(v)===i).join(", ")}.`,ok:"Ship order"}))return;o.lines.forEach(l=>item(l.sku).qty-=l.q)}
+   o.st=nx;save();go("sales");toast(`${o.id} → ${nx}`)});
+  $("#ns").onclick=()=>soModal();
+ },
+ finance(root){let per="h2";
+  const draw=()=>{const idx=per==="q4"?[3,4,5]:[0,1,2,3,4,5];const sum=k=>idx.reduce((a,i)=>a+FIN[k][i],0);const rev=sum("rev"),cogs=sum("cogs"),opex=sum("opex"),gp=rev-cogs,ebit=gp-opex;
+   root.innerHTML=`<div class="ph"><div><h1>Finance</h1><p>Management accounts, figures in € thousands</p></div><div class="seg" id="pr"><button class="${per==="q4"?"on":""}" data-p="q4">Q4 2026</button><button class="${per==="h2"?"on":""}" data-p="h2">H2 2026</button></div></div>
+   <div class="g g2"><div class="grp"><div class="grp-h"><h3>Profit & loss</h3><button class="btn btn-sm" id="ex">${icon("download",13)} Export</button></div><div class="tbl-wrap"><table class="tbl pl"><thead><tr><th>Line</th>${idx.map(i=>`<th class="num">${M[i]}</th>`).join("")}<th class="num">Total</th></tr></thead><tbody>
+    ${[["Revenue","rev"],["Cost of goods sold","cogs",1]].map(([l,k,ind])=>`<tr class="${ind?"ind":""}"><td>${l}</td>${idx.map(i=>`<td class="num">${FIN[k][i]}</td>`).join("")}<td class="num">${sum(k)}</td></tr>`).join("")}
+    <tr class="tot"><td>Gross profit</td>${idx.map(i=>`<td class="num">${FIN.rev[i]-FIN.cogs[i]}</td>`).join("")}<td class="num">${gp}</td></tr>
+    <tr class="ind"><td>Operating expenses</td>${idx.map(i=>`<td class="num">${FIN.opex[i]}</td>`).join("")}<td class="num">${opex}</td></tr>
+    <tr class="tot"><td>Operating profit (EBIT)</td>${idx.map(i=>`<td class="num">${FIN.rev[i]-FIN.cogs[i]-FIN.opex[i]}</td>`).join("")}<td class="num">${ebit}</td></tr>
+    <tr><td class="sub">EBIT margin</td>${idx.map(i=>`<td class="num sub">${Math.round((FIN.rev[i]-FIN.cogs[i]-FIN.opex[i])/FIN.rev[i]*100)}%</td>`).join("")}<td class="num"><b>${Math.round(ebit/rev*100)}%</b></td></tr></tbody></table></div></div>
+    <div class="grp"><div class="grp-h"><h3>Receivables ageing</h3><span class="small sub">€k outstanding</span></div><div class="grp-b" id="ar"></div></div></div>
+   <div class="grp" style="margin-top:12px"><div class="grp-h"><h3>Cash position vs forecast</h3><span class="small sub">€k, dashed = forecast</span></div><div class="grp-b" id="cf"></div></div>`;
+   bars($("#ar"),{labels:["Current","1–30","31–60","61–90","90+"],series:[{name:"AR",color:"#0066CC",values:[412,186,74,31,12]}],format:v=>"€"+v+"k",...ser,height:200,radius:2});
+   line($("#cf"),{labels:["Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar"],series:[{name:"Actual",color:"#0066CC",values:[1080,1110,1150,1190,1240,1284,null,null,null]},{name:"Forecast",color:"#8E8E93",dashed:true,values:[null,null,null,null,null,1284,1310,1290,1345]}],format:v=>"€"+v+"k",...ser,height:200});
+   $$("#pr button").forEach(b=>b.onclick=()=>{per=b.dataset.p;draw()});$("#ex").onclick=()=>csv("profit-and-loss.csv",[["Line",...idx.map(i=>M[i])],["Revenue",...idx.map(i=>FIN.rev[i])],["COGS",...idx.map(i=>FIN.cogs[i])],["OpEx",...idx.map(i=>FIN.opex[i])]])};draw();
+ },
+ people(root){let tab="emp";
+  const draw=()=>{root.innerHTML=`<div class="ph"><div><h1>People</h1><p>${S().emp.length} employees shown · leave and expense approvals</p></div><div class="seg" id="tb"><button class="${tab==="emp"?"on":""}" data-t="emp">Employees</button><button class="${tab==="leave"?"on":""}" data-t="leave">Leave (${S().leave.filter(l=>l.st==="Pending").length})</button><button class="${tab==="exp"?"on":""}" data-t="exp">Expenses (${S().exp.filter(l=>l.st==="Pending").length})</button></div></div><div class="grp"><div class="tb" id="tbr"></div><div id="t"></div></div>`;
+   $$("#tb button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+   if(tab==="emp"){$("#tbr").innerHTML=`<label class="srch">${icon("search",14)}<input id="q" placeholder="Search people" aria-label="Search employees"></label><select class="f" id="d" aria-label="Department"><option value="">All departments</option>${[...new Set(S().emp.map(e=>e.d))].map(d=>`<option>${d}</option>`).join("")}</select>`;
+    const t=table($("#t"),{rows:()=>S().emp.filter(e=>!$("#d").value||e.d===$("#d").value),searchKeys:["n","r","id"],searchInput:$("#q"),cols:[{key:"id",label:"ID"},{key:"n",label:"Name",render:r=>`<b style="font-weight:500">${esc(r.n)}</b>`},{key:"r",label:"Role"},{key:"d",label:"Department"},{key:"l",label:"Site"},{key:"s",label:"Monthly gross",cls:"num",render:r=>money(r.s)},{key:"leave",label:"Leave left",cls:"num",render:r=>r.leave+" d"}]});$("#d").onchange=t.redraw}
+   else{const L=tab==="leave"?S().leave:S().exp;$("#tbr").innerHTML=`<span class="small sub">${tab==="leave"?"Approving annual leave deducts it from the employee's balance.":"Approved expenses are paid with the next payroll run."}</span>`;
+    table($("#t"),{rows:()=>L,cols:tab==="leave"?[{key:"emp",label:"Employee",render:r=>emp(r.emp).n},{key:"type",label:"Type"},{key:"from",label:"Dates",render:r=>`${date(r.from,{day:"2-digit",month:"short"})} – ${date(r.to,{day:"2-digit",month:"short"})}`},{key:"days",label:"Days",cls:"num"},{key:"bal",label:"Balance",cls:"num",sort:false,render:r=>emp(r.emp).leave+" d"},{key:"st",label:"Status",render:r=>r.st==="Pending"?`<span style="display:inline-flex;gap:4px"><button class="btn btn-sm btn-ok" data-ok="${r.id}">Approve</button><button class="btn btn-sm" data-no="${r.id}">Reject</button></span>`:`<span class="st ${r.st==="Approved"?"g":"r"}"><i></i>${r.st}</span>`}]:
+     [{key:"emp",label:"Employee",render:r=>emp(r.emp).n},{key:"what",label:"Description"},{key:"amt",label:"Amount",cls:"num",render:r=>money(r.amt)},{key:"st",label:"Status",render:r=>r.st==="Pending"?`<span style="display:inline-flex;gap:4px"><button class="btn btn-sm btn-ok" data-ok="${r.id}">Approve</button><button class="btn btn-sm" data-no="${r.id}">Reject</button></span>`:`<span class="st ${r.st==="Approved"?"g":"r"}"><i></i>${r.st}</span>`}]});
+    $$("[data-ok]").forEach(b=>b.onclick=()=>{decide(b.dataset.ok,true);draw()});$$("[data-no]").forEach(b=>b.onclick=async()=>{if(await decide(b.dataset.no,false))draw()})}};draw();
+ },
+ reports(root){const R={sales:"Sales by region",spend:"Spend by supplier",inv:"Inventory valuation by category",pay:"Payroll by department"};let r="sales";
+  const data=()=>{if(r==="sales"){const g={};S().sos.forEach(o=>g[o.region]=(g[o.region]||0)+soTot(o));return Object.entries(g)}if(r==="spend"){const g={};S().pos.filter(p=>p.st!=="Rejected").forEach(p=>g[sup(p.sup).n]=(g[sup(p.sup).n]||0)+poTot(p));return Object.entries(g)}if(r==="inv"){const g={};S().items.forEach(i=>g[i.cat]=(g[i.cat]||0)+i.qty*i.cost);return Object.entries(g)}const g={};S().emp.forEach(e=>g[e.d]=(g[e.d]||0)+e.s);return Object.entries(g)};
+  const draw=()=>{const D=data().map(([k,v])=>[k,Math.round(v)]).sort((a,b)=>b[1]-a[1]);const tot=D.reduce((a,d)=>a+d[1],0);
+   root.innerHTML=`<div class="ph"><div><h1>Reports</h1><p>Live from the records in this demo — change data in any module and the reports update.</p></div><div style="display:flex;gap:6px"><select class="f" id="rs" aria-label="Report">${Object.entries(R).map(([k,v])=>`<option value="${k}" ${k===r?"selected":""}>${v}</option>`).join("")}</select><button class="btn" id="ex">${icon("download",14)} CSV</button></div></div>
+   <div class="g g2"><div class="grp"><div class="grp-h"><h3>${R[r]}</h3><span class="small sub">Total ${money(tot)}</span></div><div class="grp-b" id="ch"></div></div><div class="grp"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${r==="sales"?"Region":r==="spend"?"Supplier":r==="inv"?"Category":"Department"}</th><th class="num">Amount</th><th class="num">Share</th></tr></thead><tbody>${D.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${money(v)}</td><td class="num">${Math.round(v/tot*100)}%</td></tr>`).join("")}<tr><td><b>Total</b></td><td class="num"><b>${money(tot)}</b></td><td class="num">100%</td></tr></tbody></table></div></div></div>`;
+   bars($("#ch"),{labels:D.map(d=>d[0].split(" ")[0]),series:[{name:R[r],color:"#0066CC",values:D.map(d=>d[1])}],format:v=>"€"+compact(v),...ser,height:230,radius:2});
+   $("#rs").onchange=e=>{r=e.target.value;draw()};$("#ex").onclick=()=>csv(r+"-report.csv",[["Group","Amount"],...D])};draw();
+ }
 };
-const db = store("callora-erp", seed);
-const S = () => db.get();
-const save = () => db.set(S());
-const E = (id) => S().employees.find((e) => e.id === id);
-const low = () => S().items.filter((i) => i.qty < i.min);
-
-const views = {
-  home(root) {
-    $("#title").textContent = "Overview";
-    const pend = S().leave.filter((l) => l.status === "Pending");
-    const stockVal = S().items.reduce((a, i) => a + i.qty * i.cost, 0);
-    root.innerHTML = `<div class="grid g4">
-      <div class="card kpi"><div class="label">Headcount</div><div class="value">${S().employees.length}</div><div class="delta up">+2 this quarter</div></div>
-      <div class="card kpi"><div class="label">Pending leave</div><div class="value">${pend.length}</div><div class="delta muted">awaiting approval</div></div>
-      <div class="card kpi"><div class="label">Stock value</div><div class="value">${money(stockVal)}</div><div class="delta muted">${S().items.length} SKUs</div></div>
-      <div class="card kpi"><div class="label">Low-stock items</div><div class="value ${low().length ? "down" : ""}">${low().length}</div><div class="delta muted">below reorder level</div></div></div>
-      <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Headcount by department</h3><div id="h1"></div></div><div class="card"><h3>Monthly payroll (EUR)</h3><div id="h2"></div></div></div>
-      <div class="grid g2" style="margin-top:16px">
-        <div class="card"><div class="spread"><h3>Leave awaiting approval</h3><a href="#" data-go="leave">Open</a></div>${pend.map((l) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">${avatar(E(l.emp).name)}<div style="flex:1"><b>${esc(E(l.emp).name)}</b><div class="muted small">${l.type} · ${date(l.from)} – ${date(l.to)} (${l.days}d)</div></div></div>`).join("") || `<div class="muted">All caught up.</div>`}</div>
-        <div class="card"><div class="spread"><h3>Reorder alerts</h3><a href="#" data-go="inventory">Open</a></div>${low().map((i) => `<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(i.name)}</b><div class="muted small">${i.sku} · ${i.loc}</div></span><span class="badge bad">${i.qty} / min ${i.min}</span></div>`).join("") || `<div class="muted">Stock levels healthy.</div>`}</div></div>`;
-    const pal = ["#2563eb", "#0891b2", "#059669", "#d97706", "#db2777"];
-    donut($("#h1"), { parts: DEPTS.map((d, i) => ({ label: d, value: S().employees.filter((e) => e.dept === d).length, color: pal[i] })) });
-    barChart($("#h2"), { labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], values: [25100, 25100, 26800, 27900, 28100, 28100], color: "#2563eb", format: (v) => "€" + Math.round(v / 1000) + "k" });
-    $$("[data-go]", root).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(a.dataset.go); }));
-  },
-
-  employees(root) {
-    $("#title").textContent = "Employees";
-    root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:12px"><div class="row"><input class="search" id="q" placeholder="Search name, role, email…"><select id="fd" style="max-width:170px"><option value="">All departments</option>${DEPTS.map((d) => `<option>${d}</option>`).join("")}</select></div><button class="btn primary" id="add">+ Add employee</button></div><div id="et"></div></div>`;
-    const t = table($("#et"), { rows: () => S().employees.filter((e) => !$("#fd").value || e.dept === $("#fd").value), searchKeys: ["name", "role", "email"], searchInput: $("#q"), cols: [
-      { key: "name", label: "Employee", render: (r) => `<div class="row">${avatar(r.name)}<div><b>${esc(r.name)}</b><div class="muted small">${esc(r.email)}</div></div></div>` },
-      { key: "role", label: "Role" }, { key: "dept", label: "Department", render: (r) => `<span class="badge brand">${r.dept}</span>` },
-      { key: "start", label: "Start date", render: (r) => date(r.start) }, { key: "salary", label: "Monthly salary", render: (r) => money(r.salary) },
-      { key: "leaveLeft", label: "Leave left", render: (r) => `${r.leaveLeft} days` },
-      { key: "status", label: "Status", render: (r) => `<span class="badge ${r.status === "Active" ? "ok" : r.status === "On leave" ? "info" : "warn"}">${r.status}</span>` }] });
-    $("#fd").addEventListener("change", t.redraw);
-    $("#add").addEventListener("click", () => modal(`<h2>Add employee</h2><div class="grid g2">
-      <div class="field"><label>Full name</label><input id="n"></div><div class="field"><label>Email</label><input id="em" type="email"></div>
-      <div class="field"><label>Role</label><input id="r"></div><div class="field"><label>Department</label><select id="d">${DEPTS.map((d) => `<option>${d}</option>`).join("")}</select></div>
-      <div class="field"><label>Start date</label><input id="s" type="date" value="2027-01-04"></div><div class="field"><label>Monthly salary (EUR)</label><input id="sal" type="number" value="3000"></div></div>
-      <label class="row" style="font-weight:400"><input type="checkbox" checked style="width:auto"> Send onboarding checklist & IT equipment request</label>
-      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Cancel</button><button class="btn primary" id="sv">Add employee</button></div>`, (m) => {
-      $("#sv", m).addEventListener("click", () => {
-        const name = $("#n", m).value.trim(); if (!name) return toast("Name is required");
-        S().employees.push({ id: uid(), name, email: $("#em", m).value, role: $("#r", m).value || "New hire", dept: $("#d", m).value, start: $("#s", m).value, salary: +$("#sal", m).value || 0, status: "Probation", leaveLeft: 20 });
-        save(); closeModal(); t.redraw(); toast("Employee added · onboarding tasks created");
-      });
-    }));
-  },
-
-  leave(root) {
-    $("#title").textContent = "Leave requests";
-    const draw = () => {
-      const L = S().leave.slice().sort((a, b) => (a.status === "Pending" ? -1 : 1) - (b.status === "Pending" ? -1 : 1));
-      root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:10px"><h3>All requests</h3><button class="btn primary" id="req">+ Request leave</button></div><div id="lt"></div></div>`;
-      table($("#lt"), { rows: () => L, cols: [
-        { key: "emp", label: "Employee", render: (r) => `<div class="row">${avatar(E(r.emp).name)} ${esc(E(r.emp).name)}</div>` },
-        { key: "type", label: "Type" }, { key: "from", label: "Dates", render: (r) => `${date(r.from)} – ${date(r.to)}` }, { key: "days", label: "Days" }, { key: "reason", label: "Reason" },
-        { key: "status", label: "Status", render: (r) => r.status === "Pending" ? `<div class="row"><button class="btn sm" data-ap="${r.id}">✓ Approve</button><button class="btn sm danger" data-rj="${r.id}">✕ Reject</button></div>` : `<span class="badge ${r.status === "Approved" ? "ok" : "bad"}">${r.status}</span>` }] });
-      $$("[data-ap]", root).forEach((b) => b.addEventListener("click", () => { const l = S().leave.find((x) => x.id === b.dataset.ap); l.status = "Approved"; if (l.type === "Annual") E(l.emp).leaveLeft = Math.max(0, E(l.emp).leaveLeft - l.days); save(); draw(); toast("Leave approved · employee notified"); }));
-      $$("[data-rj]", root).forEach((b) => b.addEventListener("click", () => { S().leave.find((x) => x.id === b.dataset.rj).status = "Rejected"; save(); draw(); toast("Leave rejected · employee notified"); }));
-      $("#req").addEventListener("click", () => modal(`<h2>Request leave</h2><div class="field"><label>Employee</label><select id="le">${S().employees.map((e) => `<option value="${e.id}">${esc(e.name)} (${e.leaveLeft}d left)</option>`).join("")}</select></div>
-        <div class="grid g2"><div class="field"><label>From</label><input type="date" id="lf" value="2027-01-11"></div><div class="field"><label>To</label><input type="date" id="lto" value="2027-01-15"></div></div>
-        <div class="grid g2"><div class="field"><label>Type</label><select id="lty"><option>Annual</option><option>Sick</option><option>Unpaid</option><option>Parental</option></select></div><div class="field"><label>Reason</label><input id="lr"></div></div>
-        <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="ls">Submit request</button></div>`, (m) => {
-        $("#ls", m).addEventListener("click", () => {
-          const from = $("#lf", m).value, to = $("#lto", m).value;
-          const days = Math.max(1, Math.round((new Date(to) - new Date(from)) / 864e5) + 1);
-          if (new Date(to) < new Date(from)) return toast("End date must be after start date");
-          S().leave.push({ id: uid(), emp: $("#le", m).value, type: $("#lty", m).value, from, to, days, reason: $("#lr", m).value || "—", status: "Pending" });
-          save(); closeModal(); draw(); toast("Leave request submitted to manager");
-        });
-      }));
-    };
-    draw();
-  },
-
-  inventory(root) {
-    $("#title").textContent = "Inventory";
-    root.innerHTML = `<div class="card"><div class="spread" style="margin-bottom:12px"><input class="search" id="q" placeholder="Search SKU or item…"><label class="row" style="font-weight:400"><input type="checkbox" id="lo" style="width:auto"> Low stock only</label></div><div id="it"></div></div>`;
-    const t = table($("#it"), { rows: () => S().items.filter((i) => !$("#lo").checked || i.qty < i.min), searchKeys: ["sku", "name"], searchInput: $("#q"), cols: [
-      { key: "sku", label: "SKU", render: (r) => `<code>${r.sku}</code>` }, { key: "name", label: "Item", render: (r) => `<b>${esc(r.name)}</b><div class="muted small">${r.cat}</div>` }, { key: "loc", label: "Location" },
-      { key: "qty", label: "On hand", render: (r) => `<span class="badge ${r.qty < r.min ? "bad" : r.qty < r.min * 1.5 ? "warn" : "ok"}">${r.qty}</span> <span class="muted small">min ${r.min}</span>` },
-      { key: "cost", label: "Unit cost", render: (r) => money(r.cost) }, { key: "id", label: "Value", render: (r) => money(r.qty * r.cost) },
-      { key: "id", label: "", render: (r) => `<div class="row"><button class="btn sm" data-adj="${r.id}">Adjust</button>${r.qty < r.min ? `<button class="btn sm primary" data-po="${r.id}">Reorder</button>` : ""}</div>` }] });
-    $("#lo").addEventListener("change", t.redraw);
-    $("#it").addEventListener("click", (e) => {
-      const a = e.target.closest("[data-adj]"), p = e.target.closest("[data-po]");
-      if (a) { const i = S().items.find((x) => x.id === a.dataset.adj); modal(`<h2>Adjust stock</h2><p><b>${esc(i.name)}</b> · currently ${i.qty}</p><div class="grid g2"><div class="field"><label>Change (+/−)</label><input type="number" id="ch" value="5"></div><div class="field"><label>Reason</label><select><option>Goods received</option><option>Issued to employee</option><option>Stock count correction</option><option>Damaged</option></select></div></div><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="ok">Save</button></div>`, (m) => $("#ok", m).addEventListener("click", () => { i.qty = Math.max(0, i.qty + (+$("#ch", m).value || 0)); save(); closeModal(); t.redraw(); toast("Stock updated · movement logged"); })); }
-      if (p) { const i = S().items.find((x) => x.id === p.dataset.po); const q = i.min * 2 - i.qty; S().pos.unshift({ id: "PO-" + (1089 + S().pos.length - 3), supplier: "TechSupply EU", items: `${i.name} × ${q}`, total: q * i.cost, status: "Draft", date: new Date().toISOString().slice(0, 10), eta: "—" }); save(); toast(`Draft PO created for ${q} × ${i.name}`); }
-    });
-  },
-
-  purchasing(root) {
-    $("#title").textContent = "Purchase orders";
-    const flow = ["Draft", "Approved", "Sent", "Received"];
-    const draw = () => {
-      root.innerHTML = `<div class="card"><h3>Purchase orders</h3><p class="muted small">Approval workflow: Draft → Approved (manager) → Sent to supplier → Received (stock updated automatically)</p><div id="pt"></div></div>`;
-      table($("#pt"), { rows: () => S().pos, cols: [
-        { key: "id", label: "PO", render: (r) => `<b>${r.id}</b>` }, { key: "supplier", label: "Supplier" }, { key: "items", label: "Items" },
-        { key: "total", label: "Total", render: (r) => money(r.total) }, { key: "date", label: "Created", render: (r) => date(r.date) },
-        { key: "status", label: "Status", render: (r) => `<span class="badge ${r.status === "Received" ? "ok" : r.status === "Draft" ? "" : "info"}">${r.status}</span>` },
-        { key: "id", label: "", render: (r) => r.status !== "Received" ? `<button class="btn sm primary" data-adv="${r.id}">${{ Draft: "Approve", Approved: "Send to supplier", Sent: "Mark received" }[r.status]}</button>` : "" }] });
-      $$("[data-adv]", root).forEach((b) => b.addEventListener("click", () => {
-        const po = S().pos.find((x) => x.id === b.dataset.adv); po.status = flow[flow.indexOf(po.status) + 1];
-        if (po.status === "Received") { const m = po.items.match(/^(.*) × (\d+)$/); const it = m && S().items.find((i) => i.name === m[1]); if (it) it.qty += +m[2]; }
-        save(); draw(); toast(`${po.id} → ${po.status}`);
-      }));
-    };
-    draw();
-  }
-};
-
-const go = router(views, "home");
-$("#reset").addEventListener("click", () => { db.reset(); go("home"); toast("Demo data reset"); });
+function approvals(el,after){const P=S().pos.filter(p=>p.st==="Pending approval").map(p=>({id:p.id,k:"po",t:`${p.id} · ${sup(p.sup).n}`,s:`${money(Math.round(poTot(p)))} · requested by ${p.by}`,ic:"receipt",c:"var(--orange)",bg:"var(--orange-soft)"})),L=S().leave.filter(l=>l.st==="Pending").map(l=>({id:l.id,k:"leave",t:`Leave · ${emp(l.emp).n}`,s:`${l.days} days from ${date(l.from,{day:"numeric",month:"short"})}`,ic:"calendar",c:"var(--blue)",bg:"var(--blue-soft)"})),X=S().exp.filter(x=>x.st==="Pending").map(x=>({id:x.id,k:"exp",t:`Expense · ${emp(x.emp).n}`,s:`${money(x.amt)} · ${x.what}`,ic:"card",c:"var(--green)",bg:"var(--green-soft)"}));const A=[...P,...L,...X];
+ el.innerHTML=A.length?A.map(a=>`<div class="appr"><span class="ico" style="background:${a.bg};color:${a.c}">${icon(a.ic,15)}</span><div style="flex:1;min-width:0"><b style="font-weight:500">${esc(a.t)}</b><div class="small sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.s)}</div></div><button class="btn btn-sm btn-ok" data-ok="${a.id}" aria-label="Approve ${esc(a.t)}">${icon("check",13)}</button><button class="btn btn-sm" data-no="${a.id}" aria-label="Reject ${esc(a.t)}">${icon("x",13)}</button></div>`).join(""):`<div class="empty">${icon("checkCircle",24)}<div>You're all caught up.</div></div>`;
+ $$("[data-ok]",el).forEach(b=>b.onclick=()=>{decide(b.dataset.ok,true);after()});$$("[data-no]",el).forEach(b=>b.onclick=async()=>{if(await decide(b.dataset.no,false))after()})}
+async function decide(id,ok){const po=S().pos.find(p=>p.id===id),lv=S().leave.find(l=>l.id===id),ex=S().exp.find(x=>x.id===id);
+ let note="";if(!ok){note=await new Promise(res=>modal(`<h3 class="m-title">Reject request</h3><p class="m-body">The requester will see your reason.</p><textarea class="f" id="rn" rows="3" placeholder="Reason for rejection"></textarea><div class="m-actions"><button class="btn" data-close>Cancel</button><button class="btn btn-danger" id="rj">Reject</button></div>`,m=>{$$("[data-close]",m).forEach(b=>b.addEventListener("click",()=>res(null)));$("#rj",m).onclick=()=>{const v=$("#rn",m).value.trim();if(!v){$("#rn",m).classList.add("invalid");return}closeModal();res(v)}}));if(note===null)return false}
+ if(po){po.st=ok?"Approved":"Rejected";po.note=note}if(lv){lv.st=ok?"Approved":"Rejected";if(ok&&lv.type==="Annual")emp(lv.emp).leave-=lv.days}if(ex)ex.st=ok?"Approved":"Rejected";
+ save();toast(`${po?po.id:lv?"Leave request":"Expense"} ${ok?"approved":"rejected"}`,ok?"ok":"info");return true}
+function poDrawer(p){const FL=["Draft","Pending approval","Approved","Sent","Received"];
+ drawer(`<h2 style="font-size:17px">${p.id}</h2><div class="sub" style="margin:2px 0 12px">${sup(p.sup).n} · net ${sup(p.sup).terms} days</div>${stt(p.st)}${p.note?`<p class="small" style="background:var(--red-soft);padding:8px;border-radius:6px">Rejected: ${esc(p.note)}</p>`:""}
+ <table class="tbl" style="margin:14px 0"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Line</th></tr></thead><tbody>${p.lines.map(l=>`<tr><td>${l.sku}<div class="small sub">${esc(item(l.sku).n)}</div></td><td class="num">${num(l.q)}</td><td class="num">${money(l.c,"EUR",2)}</td><td class="num">${money(Math.round(l.q*l.c))}</td></tr>`).join("")}<tr><td colspan="3"><b>Total</b></td><td class="num"><b>${money(Math.round(poTot(p)))}</b></td></tr></tbody></table>
+ <div class="small sub">Requested by ${p.by} on ${date(p.at)} · needed by ${date(p.need)}</div>
+ <div style="display:flex;gap:6px;margin-top:16px;flex-wrap:wrap">${p.st==="Pending approval"?`<button class="btn btn-ok" data-d="ok">Approve</button><button class="btn" data-d="no">Reject</button>`:""}${p.st==="Approved"?`<button class="btn btn-primary" data-d="send">Send to supplier</button>`:""}${p.st==="Sent"?`<button class="btn btn-primary" data-d="recv">Receive goods</button>`:""}<button class="btn" data-d="pdf">${icon("download",13)} PDF</button></div>`,d=>{
+ $$("[data-d]",d).forEach(b=>b.onclick=async()=>{const a=b.dataset.d;if(a==="pdf")return toast(p.id+".pdf generated (sample)");
+  if(a==="ok"||a==="no"){if(!await decide(p.id,a==="ok"))return}
+  if(a==="send"){p.st="Sent";save();toast(`${p.id} emailed to ${sup(p.sup).n}`)}
+  if(a==="recv"){if(!await confirmDialog({title:`Receive ${p.id}?`,body:"Quantities will be added to stock at the receiving site.",ok:"Receive goods"}))return;p.lines.forEach(l=>item(l.sku).qty+=l.q);p.st="Received";save();toast(`${p.id} received — stock updated`)}
+  closeDrawer();go(location.hash.slice(1)||"procurement")})})}
+function poModal(sku){const lines=[{sku:sku||"",q:sku?Math.max(item(sku).min*2-item(sku).qty,1):1}];const s0=sku?item(sku).sup:"s1";
+ modal(`<h3 class="m-title">New purchase order</h3><p class="m-body">Orders over €5,000 go to the procurement manager for approval.</p><form id="pf" novalidate><div class="two"><div class="fld"><label class="l" for="ps">Supplier</label><select class="f" id="ps">${SUP.map(s=>`<option value="${s.id}" ${s.id===s0?"selected":""}>${s.n}</option>`).join("")}</select></div><div class="fld"><label class="l" for="pn">Needed by</label><input class="f" type="date" id="pn" value="2026-12-22"></div></div><table class="tbl lines"><thead><tr><th>Item</th><th class="num" style="width:90px">Qty</th><th class="num" style="width:90px">Line</th><th style="width:30px"></th></tr></thead><tbody id="pl"></tbody></table><button type="button" class="btn btn-sm" id="al" style="margin:8px 0">${icon("plus",12)} Add line</button><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span id="pt" style="font-weight:600"></span><span id="pa" class="small"></span></div><div class="m-actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Submit order</button></div></form>`,m=>{
+  const opts=()=>S().items.filter(i=>i.sup===$("#ps",m).value);
+  const draw=()=>{$("#pl",m).innerHTML=lines.map((l,i)=>`<tr><td><select class="f" data-sku="${i}" aria-label="Item"><option value="">Choose item…</option>${opts().map(o=>`<option value="${o.sku}" ${o.sku===l.sku?"selected":""}>${o.sku} · ${esc(o.n)}</option>`).join("")}</select></td><td><input class="f num" type="number" min="1" value="${l.q}" data-q="${i}" aria-label="Quantity"></td><td class="num">${l.sku?money(Math.round(l.q*item(l.sku).cost)):"—"}</td><td>${lines.length>1?`<button type="button" class="btn btn-sm btn-ghost" data-rm="${i}" aria-label="Remove line">${icon("x",12)}</button>`:""}</td></tr>`).join("");
+   const tot=lines.reduce((a,l)=>a+(l.sku?l.q*item(l.sku).cost:0),0);$("#pt",m).textContent="Total "+money(Math.round(tot));$("#pa",m).innerHTML=tot>5000?`<span class="st o"><i></i>Requires approval</span>`:`<span class="st g"><i></i>Auto-approved</span>`;
+   $$("[data-sku]",m).forEach(s=>s.onchange=()=>{lines[+s.dataset.sku].sku=s.value;draw()});$$("[data-q]",m).forEach(s=>s.oninput=()=>{lines[+s.dataset.q].q=Math.max(1,+s.value||1);const tot=lines.reduce((a,l)=>a+(l.sku?l.q*item(l.sku).cost:0),0);$("#pt",m).textContent="Total "+money(Math.round(tot))});$$("[data-rm]",m).forEach(b=>b.onclick=()=>{lines.splice(+b.dataset.rm,1);draw()})};
+  $("#ps",m).onchange=()=>{lines.forEach(l=>l.sku="");draw()};$("#al",m).onclick=()=>{lines.push({sku:"",q:1});draw()};draw();
+  $("#pf",m).onsubmit=e=>{e.preventDefault();if(lines.some(l=>!l.sku))return toast("Choose an item on every line","err");const tot=lines.reduce((a,l)=>a+l.q*item(l.sku).cost,0);
+   const id="PO-"+(2042+S().pos.length-5);S().pos.unshift({id,sup:$("#ps",m).value,lines:lines.map(l=>({sku:l.sku,q:l.q,c:item(l.sku).cost})),st:tot>5000?"Pending approval":"Approved",at:today(),by:"You",need:$("#pn",m).value});save();closeModal();toast(`${id} ${tot>5000?"submitted for approval":"created and approved"}`);go("procurement")}})}
+function soModal(){const fg=S().items.filter(i=>i.price);modal(`<h3 class="m-title">New sales order</h3><form id="sf2" novalidate><div class="two"><div class="fld"><label class="l" for="sc">Customer</label><input class="f" id="sc" placeholder="Company name"></div><div class="fld"><label class="l" for="sr">Region</label><select class="f" id="sr"><option>Bulgaria</option><option>DACH</option><option>Nordics</option><option>France</option><option>Benelux</option></select></div></div><div class="two"><div class="fld"><label class="l" for="si">Product</label><select class="f" id="si">${fg.map(i=>`<option value="${i.sku}">${i.sku} · ${money(i.price)}</option>`).join("")}</select></div><div class="fld"><label class="l" for="sq">Quantity</label><input class="f" id="sq" type="number" min="1" value="1"></div></div><p class="small sub" id="av"></p><div class="m-actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Create order</button></div></form>`,m=>{const av=()=>{const i=item($("#si",m).value);$("#av",m).textContent=`${i.qty} available at ${i.wh} · line value ${money(i.price*(+$("#sq",m).value||0))}`};$("#si",m).onchange=av;$("#sq",m).oninput=av;av();
+ $("#sf2",m).onsubmit=e=>{e.preventDefault();if(!validate(m,[["#sc",v=>v.length>1,"Enter the customer name"],["#sq",v=>+v>0,"Quantity must be at least 1"],["#sq",v=>+v<=item($("#si",m).value).qty,"Exceeds available stock"]]))return;const id="SO-"+(7813+S().sos.length-5);S().sos.unshift({id,cust:$("#sc",m).value.trim(),region:$("#sr",m).value,lines:[{sku:$("#si",m).value,q:+$("#sq",m).value}],st:"Pending",at:today()});save();closeModal();toast(id+" created");go("sales")}})}
+function adjust(i){modal(`<h3 class="m-title">${esc(i.n)}</h3><p class="m-body">${i.sku} · ${i.wh} · on hand ${num(i.qty)}</p><form id="af" novalidate><div class="two"><div class="fld"><label class="l" for="ad">Adjustment (+/−)</label><input class="f" id="ad" type="number" value="0"></div><div class="fld"><label class="l" for="ar">Reason</label><select class="f" id="ar"><option>Cycle count correction</option><option>Damaged goods</option><option>Transfer in</option><option>Transfer out</option></select></div></div><div class="m-actions">${i.sup?`<button type="button" class="btn" id="mkpo" style="margin-right:auto">Create PO</button>`:""}<button type="button" class="btn" data-close>Cancel</button><button class="btn btn-primary">Post adjustment</button></div></form>`,m=>{const p=$("#mkpo",m);if(p)p.onclick=()=>{closeModal();poModal(i.sku)};
+ $("#af",m).onsubmit=e=>{e.preventDefault();if(!validate(m,[["#ad",v=>+v!==0,"Enter a non-zero quantity"],["#ad",v=>i.qty+ +v>=0,"Stock can't go below zero"]]))return;i.qty+= +$("#ad",m).value;save();closeModal();toast(`Stock adjusted: ${i.sku} now ${num(i.qty)}`);go("inventory")}})}
+const go=router(views,"overview");badge();
+$("#inbox").onclick=()=>drawer(`<h2 style="font-size:17px;margin-bottom:12px">Approvals</h2><div id="dap" style="margin:0 -18px"></div>`,d=>approvals($("#dap",d),()=>{closeDrawer();go(location.hash.slice(1)||"overview")}));
+$("#reset").onclick=async()=>{if(await confirmDialog({title:"Reset the demo?",body:"All records return to the sample data.",ok:"Reset"})){db.reset();badge();go("overview");toast("Demo reset")}};
 </script>
 </body>
 </html>
